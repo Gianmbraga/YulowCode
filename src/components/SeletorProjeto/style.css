@@ -1,0 +1,34 @@
+.seletor-projeto { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+.seletor-projeto select {
+    max-width: 220px;
+    padding: 8px 34px 8px 16px;
+    color: var(--cor-papel);
+    font: 700 0.92rem var(--fonte-texto);
+    text-overflow: ellipsis;
+    background: var(--cor-tinta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ecd393' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center / 11px;
+    border: 1px solid var(--cor-divisoria);
+    border-radius: 999px;
+    cursor: pointer;
+    appearance: none;
+}
+
+.seletor-projeto select:focus-visible { outline: 3px solid var(--cor-ouro); outline-offset: 2px; }
+
+.seletor-projeto button {
+    padding: 8px 14px;
+    color: var(--cor-ouro);
+    font: 700 0.88rem var(--fonte-texto);
+    background: none;
+    border: 1px solid var(--cor-divisoria);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.seletor-projeto button:hover { color: var(--cor-tinta); background: var(--cor-ouro); }
+
+.seletor-projeto__erro { color: var(--cor-destaque-claro); font-size: 0.85rem; }
+
+@media (max-width: 600px) {
+    .seletor-projeto select { max-width: 130px; }
+}

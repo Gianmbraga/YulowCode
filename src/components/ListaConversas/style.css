@@ -1,0 +1,65 @@
+.conversas ul { margin: 0; padding: 8px 12px 16px; list-style: none; }
+.conversas section + section { border-top: 1px solid var(--cor-divisoria); }
+.conversas h3 { margin: 0; padding: 16px 26px 0; color: var(--cor-ouro); font: 400 0.95rem var(--fonte-titulo); }
+.conversas li { display: flex; align-items: center; gap: 6px; border-radius: 14px; }
+.conversas li + li { margin-top: 2px; }
+.conversas li:hover, .conversas li:focus-within { background: var(--cor-tinta); }
+.conversas li.conversas__atual { box-shadow: inset 3px 0 var(--cor-ouro); }
+
+.conversas__abrir {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    gap: 12px;
+    min-width: 0;
+    padding: 12px 14px;
+    color: var(--cor-papel);
+    font: 700 1rem var(--fonte-texto);
+    text-align: left;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.conversas__titulo { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conversas__quando { flex: none; color: var(--cor-apagado); font-size: 0.85rem; font-weight: 500; }
+
+/* Mover e apagar só aparecem ao passar o mouse, para a lista ficar limpa. */
+.conversas__acoes { display: flex; flex: none; gap: 2px; margin-right: 8px; opacity: 0; }
+.conversas li:hover .conversas__acoes, .conversas__acoes:focus-within { opacity: 1; }
+
+.conversas__acao {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    color: var(--cor-apagado);
+    font: 700 1.1rem/1 var(--fonte-texto);
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.conversas__acao:hover { color: var(--cor-tinta); background: var(--cor-ouro); }
+.conversas__acao--apagar:hover { color: #fff; background: var(--cor-destaque); }
+
+.conversas__confirmar, .conversas__mover { display: flex; flex: none; align-items: center; gap: 6px; margin-right: 8px; font-size: 0.88rem; }
+
+.conversas__confirmar button, .conversas__mover button, .conversas__mover select {
+    padding: 4px 10px;
+    color: var(--cor-papel);
+    font: 700 0.85rem var(--fonte-texto);
+    background: var(--cor-painel);
+    border: 1px solid var(--cor-divisoria);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.conversas__mover select { max-width: 170px; border-color: var(--cor-ouro); }
+.conversas__confirmar button:first-of-type { background: var(--cor-destaque); border-color: var(--cor-destaque); }
+
+.conversas__aviso { margin: 0; padding: 20px 24px 4px; color: var(--cor-apagado); }
+
+@media (hover: none) {
+    .conversas__acoes { opacity: 1; }
+}

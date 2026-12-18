@@ -1,0 +1,27 @@
+/* Cores do realce de código (classes do highlight.js), na paleta da Yulow. */
+:root {
+    --sintaxe-palavra: #f08a98;
+    --sintaxe-texto: #a9d8a2;
+    --sintaxe-numero: #ecd393;
+    --sintaxe-comentario: #8a7a96;
+    --sintaxe-funcao: #8fcbe3;
+    --sintaxe-tipo: #c9a8f0;
+    --sintaxe-atributo: #e9b98c;
+}
+
+.hljs { color: var(--cor-papel); }
+
+.hljs-keyword, .hljs-selector-tag, .hljs-tag, .hljs-name, .hljs-doctag { color: var(--sintaxe-palavra); }
+.hljs-string, .hljs-regexp, .hljs-template-tag, .hljs-symbol, .hljs-link { color: var(--sintaxe-texto); }
+.hljs-number, .hljs-literal, .hljs-bullet { color: var(--sintaxe-numero); }
+.hljs-comment, .hljs-quote { color: var(--sintaxe-comentario); font-style: italic; }
+.hljs-title, .hljs-title.function_, .hljs-section { color: var(--sintaxe-funcao); }
+.hljs-built_in, .hljs-type, .hljs-title.class_, .hljs-class .hljs-title { color: var(--sintaxe-tipo); }
+.hljs-attr, .hljs-attribute, .hljs-property, .hljs-selector-class, .hljs-selector-id, .hljs-params { color: var(--sintaxe-atributo); }
+.hljs-meta, .hljs-meta .hljs-keyword { color: var(--cor-apagado); }
+.hljs-variable, .hljs-template-variable, .hljs-subst { color: var(--cor-papel); }
+
+.hljs-addition { color: var(--sintaxe-texto); background: rgb(169 216 162 / 12%); }
+.hljs-deletion { color: var(--sintaxe-palavra); background: rgb(240 138 152 / 12%); }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 700; }

@@ -1,0 +1,32 @@
+:root {
+    --cor-tinta: #17111d;
+    --cor-papel: #f3ebf2;
+    --cor-painel: #2a2033;
+    --cor-destaque: #a82238;
+    --cor-destaque-claro: #f08a98;
+    --cor-ouro: #ecd393;
+    --cor-apagado: #b9aebf;
+    --cor-divisoria: #4f4060;
+    --traco: 2px solid #8d7a98;
+    --fonte-titulo: 'RocknRoll One', sans-serif;
+    --fonte-texto: 'M PLUS Rounded 1c', 'Segoe UI', sans-serif;
+    --fonte-codigo: Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    color: var(--cor-papel);
+    color-scheme: dark;
+    font: 500 1.05rem var(--fonte-texto);
+    background: #17111d;
+}
+
+button:focus-visible, .dialogo__texto:focus-visible { outline: 3px solid var(--cor-ouro); outline-offset: 3px; }
+
+@keyframes surgir { from { opacity: 0; transform: translateY(10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}

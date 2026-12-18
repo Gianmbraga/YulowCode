@@ -1,0 +1,27 @@
+.sugestoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex: none;
+    justify-content: center;
+    min-height: 46px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sugestoes li { animation: surgir 0.3s backwards; }
+
+.sugestoes button {
+    padding: 9px 18px;
+    color: var(--cor-papel);
+    font: 700 0.95rem var(--fonte-texto);
+    text-align: left;
+    background: var(--cor-painel);
+    border: var(--traco);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.12s;
+}
+
+.sugestoes button:hover { color: var(--cor-tinta); background: var(--cor-ouro); transform: translateY(-2px); }

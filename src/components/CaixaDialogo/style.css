@@ -1,0 +1,88 @@
+.dialogo {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 30px 30px 22px;
+    background: var(--cor-painel);
+    border: var(--traco);
+    border-radius: 28px;
+    box-shadow: 0 18px 50px rgb(10 6 14 / 45%);
+}
+
+.dialogo__nome {
+    position: absolute;
+    top: -20px;
+    left: 26px;
+    margin: 0;
+    padding: 5px 24px 6px;
+    color: var(--cor-papel);
+    font: 400 1.05rem var(--fonte-titulo);
+    background: var(--cor-destaque);
+    border-radius: 999px;
+}
+
+.dialogo__pergunta {
+    flex: none;
+    margin: 0 0 14px;
+    padding-left: 14px;
+    overflow: hidden;
+    color: var(--cor-ouro);
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-left: 3px solid var(--cor-ouro);
+}
+
+.dialogo__texto {
+    min-height: 3.2em;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    line-height: 1.65;
+}
+
+.dialogo__texto > :first-child { margin-top: 0; }
+.dialogo__texto > :last-child { margin-bottom: 0; }
+.dialogo__texto h1, .dialogo__texto h2, .dialogo__texto h3 { font: 400 1.15rem var(--fonte-titulo); }
+.dialogo__texto a { color: var(--cor-destaque-claro); }
+
+.dialogo__texto code {
+    padding: 1px 6px;
+    font: 0.88em var(--fonte-codigo);
+    background: #43344f;
+    border-radius: 4px;
+}
+
+
+.dialogo__texto--falando > :last-child::after {
+    content: '';
+    display: inline-block;
+    width: 0.55em;
+    height: 1.05em;
+    margin-left: 3px;
+    vertical-align: -0.15em;
+    background: var(--cor-destaque);
+}
+
+.dialogo__pensando i { animation: piscar 1.2s infinite; }
+.dialogo__pensando i:nth-child(2) { animation-delay: 0.2s; }
+.dialogo__pensando i:nth-child(3) { animation-delay: 0.4s; }
+
+.dialogo__erro {
+    padding: 10px 14px;
+    background: #4a1f2d;
+    border-left: 5px solid var(--cor-destaque);
+}
+
+.dialogo__pular {
+    align-self: flex-end;
+    margin-top: 8px;
+    padding: 2px 4px;
+    color: var(--cor-destaque-claro);
+    font: 700 0.85rem var(--fonte-texto);
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+@keyframes piscar { 0%, 100% { opacity: 0.15; } 40% { opacity: 1; } }

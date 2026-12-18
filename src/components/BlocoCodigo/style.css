@@ -1,0 +1,39 @@
+.bloco-codigo { margin: 1em 0; overflow: hidden; background: var(--cor-tinta); border-radius: 16px; }
+
+.bloco-codigo__topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 34px;
+    padding: 4px 6px 4px 16px;
+    color: var(--cor-apagado);
+    font: 700 0.78rem var(--fonte-texto);
+    border-bottom: 1px solid var(--cor-divisoria);
+}
+
+.bloco-codigo__topo button {
+    flex: none;
+    padding: 3px 12px;
+    color: var(--cor-papel);
+    font: 700 0.8rem var(--fonte-texto);
+    background: var(--cor-painel);
+    border: 1px solid var(--cor-divisoria);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.bloco-codigo__topo button:hover { color: var(--cor-tinta); background: var(--cor-ouro); border-color: var(--cor-ouro); }
+.bloco-codigo__topo .bloco-codigo__copiar--copiado { color: var(--cor-tinta); background: var(--cor-ouro); border-color: var(--cor-ouro); }
+.bloco-codigo__topo .bloco-codigo__copiar--erro { color: #fff; background: var(--cor-destaque); border-color: var(--cor-destaque); }
+
+.bloco-codigo pre { margin: 0; padding: 14px 16px; overflow-x: auto; }
+
+/* Ganha do estilo de código em linha da caixa de diálogo, que tem fundo e padding próprios. */
+.bloco-codigo pre code {
+    padding: 0;
+    font: 0.88rem/1.55 var(--fonte-codigo);
+    white-space: pre;
+    background: none;
+    overflow-wrap: normal;
+}

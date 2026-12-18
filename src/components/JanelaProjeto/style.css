@@ -1,0 +1,39 @@
+.projeto form { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 24px; }
+
+.projeto label { display: flex; flex-direction: column; gap: 6px; color: var(--cor-apagado); font-weight: 700; }
+
+.projeto input, .projeto textarea {
+    padding: 10px 14px;
+    color: var(--cor-papel);
+    font: 500 1rem/1.5 var(--fonte-texto);
+    background: var(--cor-tinta);
+    border: 1px solid var(--cor-divisoria);
+    border-radius: 14px;
+    outline: 0;
+}
+
+.projeto textarea { min-height: 200px; font: 0.92rem/1.55 var(--fonte-codigo); resize: vertical; }
+.projeto input:focus, .projeto textarea:focus { border-color: var(--cor-ouro); }
+
+.projeto__arquivo { margin: 0; color: var(--cor-apagado); font-size: 0.85rem; }
+.projeto__arquivo code { color: var(--cor-ouro); font-family: var(--fonte-codigo); }
+.projeto__erro { margin: 0; color: var(--cor-destaque-claro); }
+
+.projeto footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+
+.projeto footer button {
+    padding: 9px 18px;
+    color: var(--cor-papel);
+    font: 700 0.92rem var(--fonte-texto);
+    background: none;
+    border: 1px solid var(--cor-divisoria);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.projeto footer .projeto__salvar { margin-left: auto; color: var(--cor-tinta); background: var(--cor-ouro); border-color: var(--cor-ouro); }
+.projeto footer .projeto__salvar:disabled { color: var(--cor-apagado); background: none; border-color: var(--cor-divisoria); cursor: default; }
+.projeto footer .projeto__apagar { color: var(--cor-destaque-claro); }
+.projeto footer .projeto__apagar:hover { color: #fff; background: var(--cor-destaque); border-color: var(--cor-destaque); }
+
+.projeto__confirmar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.88rem; }

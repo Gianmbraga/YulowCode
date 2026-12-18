@@ -1,0 +1,78 @@
+.alteracao {
+    flex: none;
+    margin-top: 10px;
+    padding: 10px 14px;
+    font-size: 0.92rem;
+    background: var(--cor-painel);
+    border: 1px dashed var(--cor-ouro);
+    border-radius: 16px;
+    animation: surgir 0.25s backwards;
+}
+
+.alteracao p { margin: 0; }
+.alteracao summary { cursor: pointer; }
+.alteracao__rotulo { margin-right: 6px; color: var(--cor-ouro); font-weight: 700; }
+.alteracao__onde, .alteracao__caminho { color: var(--cor-apagado); font-size: 0.82rem; }
+.alteracao__caminho { margin-top: 2px !important; overflow-wrap: anywhere; }
+.alteracao__motivo { margin-top: 6px !important; color: var(--cor-destaque-claro); }
+
+.alteracao__diferenca {
+    max-height: 30vh;
+    margin: 8px 0 0;
+    padding: 8px 0;
+    overflow: auto;
+    font: 0.82rem/1.45 var(--fonte-codigo);
+    background: var(--cor-tinta);
+    border-radius: 10px;
+}
+
+.alteracao__linha { display: block; padding: 0 12px; white-space: pre; }
+.alteracao__linha--menos { color: #f3b3bc; background: rgba(168, 34, 56, 0.28); }
+.alteracao__linha--mais { color: #c6eec4; background: rgba(76, 150, 90, 0.25); }
+.alteracao__linha--igual { color: var(--cor-apagado); }
+
+.alteracao__acoes { display: flex; gap: 6px; margin-top: 10px; }
+
+.alteracao button {
+    padding: 6px 16px;
+    color: var(--cor-papel);
+    font: 700 0.88rem var(--fonte-texto);
+    background: none;
+    border: 1px solid var(--cor-divisoria);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.alteracao .alteracao__aplicar { color: var(--cor-tinta); background: var(--cor-ouro); border-color: var(--cor-ouro); }
+.alteracao button:disabled { opacity: 0.6; cursor: default; }
+
+.alteracao--aplicada, .alteracao--recusada { border-style: solid; }
+.alteracao--recusada .alteracao__rotulo { color: var(--cor-apagado); }
+
+.alteracao__alvo code { font: 0.88rem var(--fonte-codigo); }
+.alteracao__info { margin-top: 4px !important; color: var(--cor-apagado); font-size: 0.82rem; }
+
+.alteracao__comando, .alteracao__saida {
+    margin: 8px 0 0;
+    padding: 8px 12px;
+    overflow: auto;
+    font: 0.82rem/1.45 var(--fonte-codigo);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: var(--cor-tinta);
+    border-radius: 10px;
+}
+
+.alteracao__comando { color: var(--cor-ouro); }
+.alteracao__saida { max-height: 30vh; color: var(--cor-apagado); }
+
+.alteracao__rodando { margin-top: 8px !important; color: var(--cor-ouro); animation: piscar-rodando 1.2s ease-in-out infinite alternate; }
+.alteracao--rodando { border-style: solid; }
+
+@keyframes piscar-rodando { to { opacity: 0.45; } }
+
+.alteracao .alteracao__aplicar--perigo { color: var(--cor-papel); background: var(--cor-destaque); border-color: var(--cor-destaque); }
+
+@media (prefers-reduced-motion: reduce) {
+    .alteracao__rodando { animation: none; }
+}

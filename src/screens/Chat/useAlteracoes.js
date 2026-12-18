@@ -1,0 +1,38 @@
+import { useState } from 'react';
+import { alteracoesAPI } from '../../services/AlteracoesAPI';
+
+/**
+ * O que a Yulow quer fazer no computador na resposta atual: criar, editar, mover, apagar ou rodar um comando.
+ * estado: 'pendente' (esperando o clique), 'enviando', 'aplicada' ou 'recusada'. As automáticas já chegam
+ * aplicadas, só para mostrar o que mudou. Comandos ganham resultado quando terminam.
+ */
+export const useAlteracoes = () => {
+    const [lista, setLista] = useState([]);
+    const [erro, setErro] = useState(null);
+
+    const atualizar = (id, mudanca) => setLista((atuais) => atuais.map((item) => (item.id === id ? { ...item, ...mudanca } : item)));
+
+    const receberPedido = (pedido) => setLista((atuais) => [...atuais, { ...pedido, estado: 'pendente' }]);
+
+    const registrarAutomatica = (operacao) => setLista((atuais) => [...atuais, { ...operacao, estado: 'aplicada', isAutomatica: true }]);
+
+    const receberResultado = ({ id, ...resultado }) => atualizar(id, { resultado });
+
+    // Vale também para a recusa sem clique, quando o tempo acaba ou a conversa é interrompida.
+    const receberDecisao = ({ id, isAprovada }) => atualizar(id, { estado: isAprovada ? 'aplicada' : 'recusada' });
+
+    const responder = async (id, isAceita) => {
+        setErro(null);
+        atualizar(id, { estado: 'enviando' });
+        const response = await alteracoesAPI.postResposta(id, isAceita);
+        if (!response.success) setErro(response.message);
+        atualizar(id, { estado: isAceita && response.success ? 'aplicada' : 'recusada' });
+    };
+
+    const limpar = () => {
+        setLista([]);
+        setErro(null);
+    };
+
+    return { lista, erro, receberPedido, registrarAutomatica, receberResultado, receberDecisao, responder, limpar };
+};

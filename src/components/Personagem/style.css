@@ -1,0 +1,311 @@
+.personagem {
+    --olhar-x: 0;
+    --olhar-y: 0;
+    position: relative;
+    display: block;
+    height: 100%;
+    aspect-ratio: 660 / 520;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.personagem svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* A lua nasce atrás dela quando dorme. */
+.personagem::before {
+    content: '';
+    position: absolute;
+    inset: 12% 50% auto auto;
+    z-index: -1;
+    width: 62%;
+    aspect-ratio: 1;
+    background: #cdbfd6;
+    border-radius: 50%;
+    opacity: 0;
+    transform: translate(50%, 50%);
+    transition: opacity 0.5s, transform 0.5s;
+}
+
+.personagem--dormindo::before { opacity: 0.9; transform: translate(50%, 0); transition-duration: 4s; }
+
+/* Partes em repouso */
+.personagem__corpo { transform-origin: 300px 560px; animation: respirar 3.6s ease-in-out infinite; }
+.personagem__cabeca { transform-origin: 300px 372px; transform: rotate(calc(var(--olhar-x) * 2deg - 3deg)); transition: transform 0.4s; }
+.personagem__rosto { transform: translate(calc(var(--olhar-x) * 3px), calc(var(--olhar-y) * 2px)); transition: transform 0.25s; }
+.personagem__iris { transform: translate(calc(var(--olhar-x) * 6px), calc(var(--olhar-y) * 3px)); transition: transform 0.15s; }
+.personagem__olhos { transform-origin: 294px 270px; animation: piscar-olhos 4.8s infinite; }
+.personagem__sobrancelhas, .personagem__pupila { transition: transform 0.25s; }
+.personagem__cabelo { transform-origin: 202px 192px; animation: balancar 4.2s ease-in-out infinite alternate; transition: transform 0.6s; }
+.personagem__mecha { transform-origin: 226px 200px; animation: balancar 3.4s ease-in-out infinite alternate-reverse; }
+.personagem__boca-falando { transform-origin: 289px 321px; animation: falar 0.26s steps(2) infinite alternate; }
+.personagem__flutua { animation: flutuar 1.6s ease-in-out infinite alternate; }
+
+.personagem__letras text { fill: var(--cor-papel); stroke: var(--cor-tinta); stroke-width: 5px; paint-order: stroke; font-family: var(--fonte-titulo); animation: subir 2.7s infinite backwards; }
+.personagem__letras text:nth-child(2) { animation-delay: 0.6s; }
+.personagem__letras text:nth-child(3) { animation-delay: 1.2s; }
+
+.personagem__fala {
+    position: absolute;
+    top: 2%;
+    right: 82%;
+    width: max-content;
+    max-width: 180px;
+    padding: 9px 18px;
+    color: var(--cor-tinta);
+    font: 400 0.95rem var(--fonte-titulo);
+    text-align: left;
+    background: var(--cor-papel);
+    border: var(--traco);
+    border-radius: 20px 20px 4px 20px;
+    animation: estourar 0.25s backwards;
+}
+
+/* Humores */
+.personagem--atenta .personagem__cabeca { transform: translateY(16px) rotate(-5deg); }
+.personagem--atenta .personagem__iris { transform: translate(-2px, 7px); }
+
+.personagem--pensando .personagem__cabeca { transform: rotate(4deg); }
+.personagem--pensando .personagem__iris { transform: translate(5px, -6px); }
+.personagem--pensando .personagem__sobrancelhas { transform: translateY(-5px); }
+
+.personagem--preocupada .personagem__sobrancelhas { transform: translateY(6px); }
+
+.personagem--curiosa .personagem__cabeca { animation: procurar 2.4s ease-in-out; }
+.personagem--curiosa .personagem__iris { animation: procurar-olhos 2.4s ease-in-out; }
+
+.personagem--cantarolando .personagem__cabeca { animation: embalar 0.6s ease-in-out infinite alternate; }
+.personagem--feliz .personagem__cabeca { transform: rotate(4deg); }
+.personagem--feliz .personagem__corpo { animation: pular 0.5s ease-out; }
+
+.personagem--acenando .personagem__cabeca { transform: rotate(5deg); }
+.personagem__mao { transform-origin: 80px 440px; animation: acenar 0.45s ease-in-out infinite alternate; }
+.personagem__braco { transform-origin: 150px 540px; animation: levantar 0.3s backwards; }
+
+/* Boceja e cochila só duas vezes, com uma pausa no meio: em loop parecia travada. */
+.personagem--sonolenta .personagem__cabeca { animation: cochilar 20s ease-in-out 2; }
+.personagem--sonolenta .personagem__sobrancelhas { transform: translateY(4px); }
+.personagem__bocejo { transform-origin: 289px 320px; animation: bocejar 20s ease-in-out 2 forwards; }
+
+.personagem--dormindo .personagem__corpo { animation: dormir 5s ease-in-out infinite; }
+.personagem--dormindo .personagem__cabeca { transform: translateY(172px) rotate(9deg); transition-duration: 1.2s; }
+.personagem--dormindo .personagem__letras { transform: translate(20px, 150px); }
+.personagem--dormindo .personagem__rosto { transform: translateY(3px); }
+.personagem--dormindo .personagem__cabelo { animation-duration: 7s; }
+.personagem__bolha { transform-origin: 294px 306px; animation: encher 5s ease-in-out infinite; }
+
+.personagem--surpresa .personagem__corpo { animation: assustar 0.5s ease-out; }
+.personagem--surpresa .personagem__cabelo { transform: rotate(4deg); animation: none; transition-duration: 0.12s; }
+.personagem--surpresa .personagem__pupila { transform: scale(0.55); }
+.personagem--surpresa .personagem__sobrancelhas { transform: translateY(-9px); }
+.personagem__susto { transform-origin: 400px 120px; animation: estourar 0.25s backwards; }
+
+/* Emburrada: vira o rosto e desvia o olhar, sem largar a pessoa de vez. */
+.personagem--acordando .personagem__corpo { animation: espreguicar 0.6s ease-out; }
+.personagem--acordando .personagem__cabeca, .personagem--emburrada .personagem__cabeca { transform: rotate(-7deg); }
+.personagem--acordando .personagem__iris, .personagem--emburrada .personagem__iris { transform: translate(-8px, 2px); }
+.personagem--acordando .personagem__sobrancelhas, .personagem--emburrada .personagem__sobrancelhas { transform: translateY(4px); }
+.personagem__corada { animation: corar 0.4s backwards; }
+
+.personagem--entediada .personagem__cabeca { transform: rotate(-3deg); }
+.personagem--entediada .personagem__iris { transform: translate(9px, -2px); }
+
+@keyframes respirar { 50% { transform: scaleY(1.01) translateY(-2px); } }
+@keyframes dormir { 50% { transform: scaleY(1.022); } }
+@keyframes piscar-olhos { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+@keyframes balancar { from { transform: rotate(-1.2deg); } to { transform: rotate(2.2deg); } }
+@keyframes falar { from { transform: scaleY(0.45); } }
+@keyframes flutuar { to { transform: translateY(-8px); } }
+@keyframes subir { 0% { opacity: 0; transform: translate(-12px, 24px); } 35%, 70% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -22px); } }
+@keyframes estourar { from { opacity: 0; transform: scale(0.4); } }
+@keyframes procurar { 20%, 42% { transform: rotate(-7deg); } 62%, 84% { transform: rotate(7deg); } }
+@keyframes procurar-olhos { 20%, 42% { transform: translateX(-7px); } 62%, 84% { transform: translateX(7px); } }
+@keyframes embalar { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes pular { 45% { transform: translateY(-10px); } }
+@keyframes acenar { from { transform: rotate(-9deg); } to { transform: rotate(11deg); } }
+@keyframes levantar { from { opacity: 0; transform: translateY(70px) rotate(-18deg); } }
+@keyframes cochilar { 0%, 20%, 100% { transform: rotate(-2deg); } 14% { transform: translateY(46px) rotate(6deg); } 15.6% { transform: translateY(-2px) rotate(-3deg); } }
+@keyframes bocejar { 0%, 20%, 100% { transform: scaleY(0.3); } 5%, 10% { transform: scale(1.1); } 14% { transform: scaleY(0.2); } }
+@keyframes encher { 0%, 100% { transform: scale(0.25); } 50% { transform: scale(1.15); } }
+@keyframes assustar { 30% { transform: translateY(-26px) scaleY(1.02); } 65% { transform: scaleY(0.98); } }
+@keyframes espreguicar { 40% { transform: translateY(-12px) scaleY(1.015); } }
+@keyframes corar { from { opacity: 0; } }
+
+/* O lado direito balança no próprio ritmo, para o cabelo não parecer espelhado. */
+.personagem__cabelo--direita { transform-origin: 396px 186px; animation-direction: alternate-reverse; animation-duration: 4.9s; }
+.personagem--surpresa .personagem__cabelo--direita { transform: rotate(-4deg); }
+
+/*
+ * O pulo dura --duracao-pulo, definida pelo usePulo: sai com as pernas esticadas, encolhe como bala de canhão
+ * e fica encolhida enquanto afunda atrás da borda. Aos 80% ela já sumiu e volta à pose normal.
+ * Cada junta gira em volta da própria origem (o componente Junta põe a origem no lugar certo).
+ */
+.personagem__pernas { animation: pernas-no-ar var(--duracao-pulo) ease-out both; }
+.personagem__coxa, .personagem__canela, .personagem__antebraco, .personagem__saia { transform-origin: 0 0; animation: var(--duracao-pulo) ease-in-out both; }
+.personagem__coxa { animation-name: coxa-no-ar; }
+.personagem__canela { animation-name: canela-no-ar; }
+/* A perna direita vem um pouco atrás, para não parecer espelhada. */
+.personagem__coxa--direita, .personagem__canela--direita { animation-delay: 0.05s; }
+.personagem__antebraco { animation-name: antebraco-no-ar; }
+.personagem__saia { animation-name: saia-no-ar; }
+
+@keyframes pernas-no-ar {
+    0% { opacity: 0; transform: translateY(-30px); }
+    10%, 100% { opacity: 1; transform: none; }
+}
+
+/* Joelhos para dentro e pés para fora, encolhendo cada vez mais até virar bala de canhão. */
+@keyframes coxa-no-ar {
+    0%, 8% { transform: rotate(-2deg); }
+    25% { transform: rotate(-11deg); }
+    45%, 100% { transform: rotate(-15deg); }
+}
+
+/* Encurta ao dobrar, porque a canela vai para trás. */
+@keyframes canela-no-ar {
+    0%, 8% { transform: none; }
+    25% { transform: rotate(52deg) scale(1, 0.8); }
+    45%, 100% { transform: rotate(62deg) scale(1, 0.68); }
+}
+
+/* Os braços dão impulso e depois fecham, abraçando os joelhos. */
+@keyframes antebraco-no-ar {
+    0% { transform: rotate(10deg); }
+    15% { transform: rotate(48deg); }
+    30% { transform: rotate(25deg); }
+    45%, 100% { transform: rotate(-42deg); }
+}
+
+/* Na queda a saia sobe. */
+@keyframes saia-no-ar {
+    0%, 30% { transform: scale(1, 0.96); }
+    50%, 100% { transform: scale(1.1, 0.9); }
+}
+
+/*
+ * O corpo todo no pulo: cambalhota no alto, cabeça indo para trás na subida
+ * e para frente no mergulho, cabelo subindo na queda e o quepe saindo da cabeça e voltando.
+ */
+/* Sem cliques no pulo: ela pode passar por cima do campo de digitação. */
+.personagem--pulando { pointer-events: none; transform-origin: 50% 75%; animation: cambalhota var(--duracao-pulo) linear both; }
+.personagem--pulando .personagem__cabeca { animation: cabeca-no-pulo var(--duracao-pulo) ease-in-out both; }
+.personagem--pulando .personagem__cabelo { animation: cabelo-no-pulo var(--duracao-pulo) ease-in-out both; }
+.personagem--pulando .personagem__cabelo--direita { animation-name: cabelo-direito-no-pulo; }
+.personagem--pulando .personagem__mecha { transform-origin: 300px 200px; animation: mecha-no-pulo var(--duracao-pulo) ease-in-out both; }
+.personagem--pulando .personagem__quepe { transform-origin: 300px 120px; animation: quepe-no-pulo var(--duracao-pulo) ease-in-out both; }
+.personagem__olhos-decolagem { animation: olhos-decolagem var(--duracao-pulo) step-end both; }
+.personagem__olhos-queda { animation: olhos-queda var(--duracao-pulo) step-end both; }
+
+/*
+ * No meio do giro ela aparece de costas, e nas duas viradas o corpo estreita,
+ * como quem gira de verdade: assim o giro no plano da tela parece uma cambalhota.
+ */
+@keyframes cambalhota {
+    0%, 12% { transform: none; }
+    14.83% { transform: rotate(calc(var(--sentido-pulo, 1) * 30deg)) scale(0.87, 1); }
+    17.67% { transform: rotate(calc(var(--sentido-pulo, 1) * 60deg)) scale(0.50, 1); }
+    20.5% { transform: rotate(calc(var(--sentido-pulo, 1) * 90deg)) scale(0.45, 1); }
+    23.33% { transform: rotate(calc(var(--sentido-pulo, 1) * 120deg)) scale(0.50, 1); }
+    26.17% { transform: rotate(calc(var(--sentido-pulo, 1) * 150deg)) scale(0.87, 1); }
+    29% { transform: rotate(calc(var(--sentido-pulo, 1) * 180deg)); }
+    31.83% { transform: rotate(calc(var(--sentido-pulo, 1) * 210deg)) scale(0.87, 1); }
+    34.67% { transform: rotate(calc(var(--sentido-pulo, 1) * 240deg)) scale(0.50, 1); }
+    37.5% { transform: rotate(calc(var(--sentido-pulo, 1) * 270deg)) scale(0.45, 1); }
+    40.33% { transform: rotate(calc(var(--sentido-pulo, 1) * 300deg)) scale(0.50, 1); }
+    43.17% { transform: rotate(calc(var(--sentido-pulo, 1) * 330deg)) scale(0.87, 1); }
+    46%, 100% { transform: rotate(calc(var(--sentido-pulo, 1) * 360deg)); }
+}
+
+.personagem__costas { animation: de-costas var(--duracao-pulo) step-end both; }
+
+/* De costas entre 90° e 270° do giro. */
+@keyframes de-costas {
+    0% { opacity: 0; }
+    20.5% { opacity: 1; }
+    37.5%, 100% { opacity: 0; }
+}
+
+@keyframes cabeca-no-pulo {
+    0% { transform: none; }
+    15% { transform: translateY(-8px) rotate(-7deg); }
+    40% { transform: rotate(3deg); }
+    55%, 100% { transform: translateY(10px) rotate(7deg); }
+}
+
+/* Na queda o cabelo sobe, abrindo para os lados. */
+@keyframes cabelo-no-pulo {
+    0%, 15% { transform: rotate(-3deg); }
+    45% { transform: rotate(6deg); }
+    58%, 100% { transform: rotate(22deg) scale(1, 0.92); }
+}
+
+@keyframes cabelo-direito-no-pulo {
+    0%, 15% { transform: rotate(3deg); }
+    45% { transform: rotate(-6deg); }
+    58%, 100% { transform: rotate(-22deg) scale(1, 0.92); }
+}
+
+@keyframes mecha-no-pulo {
+    0%, 40% { transform: none; }
+    58%, 100% { transform: translateY(-10px) scale(1.04, 0.9); }
+}
+
+/* O quepe escapa no alto e fica lá em cima enquanto ela cai. A fase 'quepe' continua de onde este termina. */
+@keyframes quepe-no-pulo {
+    0%, 30% { transform: none; }
+    46% { transform: translateY(-60px) rotate(-12deg); }
+    60% { transform: translateY(-150px) rotate(8deg); }
+    80%, 100% { transform: translateY(-180px) rotate(10deg); }
+}
+
+@keyframes olhos-decolagem {
+    0% { opacity: 1; }
+    40%, 100% { opacity: 0; }
+}
+
+@keyframes olhos-queda {
+    0% { opacity: 0; }
+    40%, 100% { opacity: 1; }
+}
+
+/*
+ * Depois do pouso (--duracao-quepe): ela olha para cima com o braço erguido, o quepe cai na cabeça,
+ * quica, fica torto e ela ajeita.
+ */
+.personagem--quepe { pointer-events: none; }
+.personagem--quepe .personagem__quepe { transform-origin: 300px 120px; animation: quepe-caindo var(--duracao-quepe) both; }
+.personagem--quepe .personagem__iris { animation: olhar-o-quepe var(--duracao-quepe) both; }
+.personagem--quepe .personagem__cabeca { animation: cabeca-esperando-quepe var(--duracao-quepe) ease-in-out both; }
+.personagem--quepe .personagem__mao { animation: ajeitar-quepe var(--duracao-quepe) ease-in-out both; }
+
+@keyframes quepe-caindo {
+    0% { transform: translateY(-180px) rotate(10deg); }
+    18% { transform: translateY(-190px) rotate(-4deg); animation-timing-function: ease-in; }
+    50% { transform: translateY(0) rotate(-14deg); animation-timing-function: ease-out; }
+    57% { transform: translateY(-16px) rotate(-17deg); animation-timing-function: ease-in; }
+    64%, 80% { transform: translateY(0) rotate(-14deg); animation-timing-function: ease-in-out; }
+    92% { transform: translateY(-4px) rotate(2deg); }
+    100% { transform: none; }
+}
+
+@keyframes olhar-o-quepe {
+    0%, 45% { transform: translate(-2px, -10px); }
+    58%, 85% { transform: translate(-4px, -4px); }
+    100% { transform: none; }
+}
+
+/* Olha para cima esperando e leva a quepada quando ele cai. */
+@keyframes cabeca-esperando-quepe {
+    0%, 42% { transform: translateY(-4px) rotate(-5deg); }
+    52% { transform: translateY(7px) rotate(2deg); }
+    64%, 100% { transform: none; }
+}
+
+/* A mão parada no alto, e no fim sobe até a aba para endireitar o quepe. */
+@keyframes ajeitar-quepe {
+    0%, 76% { transform: none; }
+    88% { transform: translate(26px, -48px) rotate(-14deg); }
+    100% { transform: translate(10px, -20px); }
+}

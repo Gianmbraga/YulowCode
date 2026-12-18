@@ -1,0 +1,39 @@
+.chip-anexo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 260px;
+    padding: 4px 4px 4px 12px;
+    font: 700 0.85rem var(--fonte-texto);
+    background: var(--cor-painel);
+    border: var(--traco);
+    border-radius: 999px;
+    animation: surgir 0.2s backwards;
+}
+
+.chip-anexo__nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip-anexo__detalhe { flex: none; color: var(--cor-apagado); font-weight: 500; }
+
+.chip-anexo button {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    color: var(--cor-papel);
+    font: 700 1rem/1 var(--fonte-texto);
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.chip-anexo button:hover { color: var(--cor-tinta); background: var(--cor-ouro); }
+
+.chip-anexo__previa {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    margin-left: -8px;
+    object-fit: cover;
+    border-radius: 50%;
+}

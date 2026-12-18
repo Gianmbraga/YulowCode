@@ -1,0 +1,36 @@
+.janela {
+    width: min(720px, calc(100vw - 32px));
+    max-height: 82vh;
+    padding: 0;
+    color: var(--cor-papel);
+    background: var(--cor-painel);
+    border: var(--traco);
+    border-radius: 26px;
+}
+
+.janela::backdrop { background: rgb(12 8 16 / 78%); }
+
+.janela > header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    color: var(--cor-tinta);
+    background: var(--cor-ouro);
+    border-bottom: var(--traco);
+}
+
+.janela h2 { margin: 0; font: 400 1.2rem var(--fonte-titulo); }
+
+.janela > header button {
+    padding: 6px 14px;
+    color: var(--cor-papel);
+    font: 700 0.9rem var(--fonte-texto);
+    background: var(--cor-tinta);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+}

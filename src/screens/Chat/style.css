@@ -1,0 +1,108 @@
+.chat {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+    /* Escuro nas bordas e uma luz no centro, atrás do prompt. */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 620' fill='%23c9b6d4'%3E%3Cpath opacity='.22' d='M884 70l21 56 60 3-47 37 16 58-50-33-50 33 16-58-47-37 60-3z'/%3E%3Cpath opacity='.16' d='M560 60l14 37 40 2-31 25 10 38-33-21-33 21 10-38-31-25 40-2z'/%3E%3Cpath opacity='.07' d='M120 400l26 69 74 4-58 46 19 72-61-41-61 41 19-72-58-46 74-4z'/%3E%3C/svg%3E") center / cover, radial-gradient(ellipse at 50% 46%, #6b5579, #46345a 30%, #2a1e35 58%, #17111d 88%);
+}
+
+/* Escurece tudo quando a personagem dorme. */
+.chat::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 40%, #2f233d, #150f1b 70%);
+    opacity: 0;
+    transition: opacity 0.5s;
+}
+
+.chat:has(.personagem--dormindo)::before { opacity: 0.85; transition-duration: 4s; }
+
+.chat__topo {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 74px;
+    padding: 16px 32px;
+}
+
+.chat__marca { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.chat__logo { flex: none; margin: 0; color: var(--cor-papel); font: 400 1.45rem var(--fonte-titulo); }
+.chat__logo span { color: var(--cor-ouro); }
+
+.chat__acoes { display: flex; gap: 10px; }
+
+.chat__acoes button {
+    padding: 9px 18px;
+    color: var(--cor-papel);
+    font: 700 0.92rem var(--fonte-texto);
+    background: var(--cor-tinta);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.chat__acoes button:hover { color: var(--cor-tinta); background: var(--cor-ouro); }
+
+/* A chave "Editar sem perguntar": a bolinha acende quando está ligada. */
+.chat__chave::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    vertical-align: 1px;
+    background: var(--cor-divisoria);
+    border-radius: 50%;
+}
+
+.chat__acoes .chat__chave--ligada { box-shadow: inset 0 0 0 1px var(--cor-ouro); }
+.chat__chave--ligada::before { background: var(--cor-ouro); box-shadow: 0 0 6px var(--cor-ouro); }
+
+/* Várias alterações numa resposta não podem empurrar o campo de digitação para fora da tela. */
+.chat__alteracoes { flex: none; max-height: 42vh; overflow-y: auto; }
+.chat__erro-alteracao { margin: 8px 0 0; color: var(--cor-destaque-claro); }
+
+.chat__centro {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    width: min(860px, 100% - 40px);
+    min-height: 0;
+    margin: 0 auto;
+    padding-bottom: 7vh;
+}
+
+/* Sem espaço embaixo: ela se apoia na borda da caixa seguinte. */
+.chat__personagem {
+    z-index: 1;
+    display: flex;
+    flex: none;
+    justify-content: center;
+    height: clamp(150px, 33vh, 270px);
+}
+
+/* A caixa que pula entre a tela inicial e a conversa; a personagem fica livre para as animações dela. */
+.chat__pulo { height: 100%; }
+
+/* No pulo o quepe voa alto: o centro passa por cima da barra do topo, que fica logo acima dela na conversa. */
+.chat--pulando .chat__centro { z-index: 3; }
+
+.chat--conversa .chat__centro { padding-bottom: 20px; }
+.chat--conversa .chat__personagem { justify-content: flex-end; height: clamp(120px, 24vh, 190px); padding-right: 22px; }
+.chat--conversa .prompt { margin-top: 20px; }
+
+@media (max-width: 600px) {
+    .chat__topo { min-height: 60px; padding: 12px 16px; }
+    .chat__logo { font-size: 1.2rem; }
+    .chat__acoes button { padding: 8px 12px; }
+    .chat__centro { width: calc(100% - 28px); }
+    .chat--conversa .chat__personagem { padding-right: 4px; }
+}

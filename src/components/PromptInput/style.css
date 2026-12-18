@@ -1,0 +1,87 @@
+/* O ponto principal da tela: discreto em volta, com espaço para escrever e brilho ao digitar. */
+.prompt {
+    --tamanho-botao: 38px;
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    color: var(--cor-papel);
+    background: var(--cor-tinta);
+    border: 1px solid #8d7a98;
+    border-radius: 24px;
+    box-shadow: 0 12px 34px rgb(10 6 14 / 45%);
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.prompt:focus-within { border-color: var(--cor-ouro); }
+
+.prompt--digitando:focus-within {
+    box-shadow: 0 0 0 4px rgb(236 211 147 / 14%), 0 0 40px rgb(236 211 147 / 24%), 0 12px 34px rgb(10 6 14 / 45%);
+}
+
+.prompt--arrastando { border-style: dashed; border-color: var(--cor-ouro); }
+
+.prompt__linha { display: flex; align-items: flex-end; gap: 6px; }
+
+.prompt textarea {
+    flex: 1;
+    min-width: 0;
+    max-height: 40vh;
+    padding: 7px 4px;
+    color: inherit;
+    font: 500 1.1rem/1.45 var(--fonte-texto);
+    caret-color: var(--cor-ouro);
+    caret-shape: block;
+    background: none;
+    border: 0;
+    outline: 0;
+    resize: none;
+}
+
+.prompt textarea::placeholder { color: var(--cor-apagado); }
+
+.prompt button svg { width: 20px; height: 20px; fill: none; stroke: currentcolor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.prompt__clipe, .prompt__acao {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--tamanho-botao);
+    height: var(--tamanho-botao);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.prompt__clipe { color: var(--cor-apagado); background: none; }
+.prompt__clipe:hover { color: var(--cor-ouro); background: var(--cor-painel); }
+
+.prompt__acao { color: var(--cor-tinta); background: var(--cor-ouro); }
+.prompt__acao:disabled { color: var(--cor-apagado); background: #3d3149; cursor: default; }
+.prompt__acao--parar { color: #fff; background: var(--cor-destaque); }
+.prompt__acao--parar svg { fill: currentcolor; }
+
+.prompt__anexos { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0 4px; list-style: none; }
+
+.prompt__aviso { margin: 0; padding: 0 8px; color: var(--cor-destaque-claro); font-size: 0.88rem; }
+
+/* Ao enviar, um anel sai da caixa e some. */
+.prompt__pulso {
+    position: absolute;
+    inset: -1px;
+    border: 2px solid var(--cor-ouro);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    animation: pulsar 0.45s ease-out;
+}
+
+@keyframes pulsar { from { opacity: 0.9; } to { opacity: 0; inset: -12px; } }
+
+@media (max-width: 600px) {
+    .prompt { --tamanho-botao: 34px; border-radius: 20px; }
+    .prompt textarea { font-size: 1rem; }
+}

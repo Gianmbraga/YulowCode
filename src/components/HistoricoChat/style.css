@@ -1,0 +1,14 @@
+.historico ol { margin: 0; padding: 8px 24px 24px; list-style: none; }
+.historico li { padding: 14px 0; overflow-wrap: anywhere; line-height: 1.6; }
+.historico li + li { border-top: 1px solid var(--cor-divisoria); }
+.historico li p { margin: 4px 0; white-space: pre-wrap; }
+.historico pre { overflow-x: auto; }
+.historico li > strong { color: var(--cor-destaque-claro); }
+.historico__anexo { margin-top: 6px; }
+.historico__anexo summary { color: var(--cor-apagado); font-weight: 700; cursor: pointer; }
+.historico__anexo pre { max-height: 40vh; margin: 6px 0 0; padding: 12px; font: 0.85rem/1.5 var(--fonte-codigo); background: var(--cor-tinta); border-radius: 12px; overflow-wrap: normal; }
+.historico__imagem { display: block; width: fit-content; margin-top: 6px; }
+.historico__imagem img { display: block; max-width: min(100%, 320px); max-height: 240px; border: var(--traco); border-radius: 12px; }
+.historico__arquivo { display: block; width: fit-content; margin: 6px 0 0; color: var(--cor-apagado); font-weight: 700; }
+a.historico__arquivo:hover { color: var(--cor-ouro); }
+.historico li.historico__voce > strong { color: var(--cor-ouro); }
