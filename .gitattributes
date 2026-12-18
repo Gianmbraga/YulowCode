@@ -1,0 +1,2 @@
+# O cmd do Windows pode errar o goto em arquivos com quebra de linha LF.
+*.cmd text eol=crlf
