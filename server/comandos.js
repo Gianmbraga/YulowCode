@@ -12,7 +12,7 @@ const PROIBIDOS = [
     /\brm\s+-[a-z]*r[a-z]*f?\s+\/(\s|$)/i,
 ];
 
-// Rodam sem parar: a Yulow ficaria esperando até o tempo acabar.
+// Rodam sem parar: a Yulow ficaria esperando até o tempo acabar. Esses vão por iniciar_servidor.
 const SEM_FIM = [
     /^(npm|pnpm|yarn)\s+(run\s+)?(dev|start|serve|watch)\b/i, /^npm\s+start\b/i,
     /^dotnet\s+watch\b/i, /^npx\s+(vite|next\s+dev|nodemon)\b/i, /^ng\s+serve\b/i,
@@ -32,20 +32,38 @@ const SEGUROS = [
     new RegExp(`^git\\s+(status|diff|log)${ARGUMENTOS}$`, 'i'),
 ];
 
+// Com a chave ligada, estes sobem como servidor sem perguntar: são os jeitos conhecidos de rodar o app em desenvolvimento.
+const SERVIDORES_SEGUROS = [
+    new RegExp(`^(npm|pnpm|yarn)\\s+(run\\s+)?(dev|start|serve)${ARGUMENTOS}$`, 'i'),
+    new RegExp(`^dotnet\\s+(watch|run)${ARGUMENTOS}$`, 'i'),
+    new RegExp(`^ng\\s+serve${ARGUMENTOS}$`, 'i'),
+    new RegExp(`^npx\\s+vite${ARGUMENTOS}$`, 'i'),
+];
+
+const isSemOperadores = (texto) => SEM_OPERADORES.test(texto) && !/--output/i.test(texto);
+
+/** Para iniciar_servidor: { erro } se não pode rodar de jeito nenhum, ou { isSeguro }. */
+export const avaliarServidor = (comando) => {
+    const texto = comando.trim();
+    if (!texto) return { erro: 'Comando vazio.' };
+    if (PROIBIDOS.some((regra) => regra.test(texto))) return { erro: 'Esse comando eu não rodo nem com aprovação: pode estragar o sistema ou apagar dados demais.' };
+    return { isSeguro: isSemOperadores(texto) && SERVIDORES_SEGUROS.some((regra) => regra.test(texto)) };
+};
+
 /** Devolve { erro } se o comando não pode rodar de jeito nenhum, ou { isSeguro }. */
 export const avaliarComando = (comando) => {
     const texto = comando.trim();
     if (!texto) return { erro: 'Comando vazio.' };
     if (PROIBIDOS.some((regra) => regra.test(texto))) return { erro: 'Esse comando eu não rodo nem com aprovação: pode estragar o sistema ou apagar dados demais.' };
-    if (SEM_FIM.some((regra) => regra.test(texto))) return { erro: 'Esse comando fica rodando sem parar (servidor ou modo watch). Peça para o usuário rodar no terminal dele.' };
-    const isSeguro = SEM_OPERADORES.test(texto) && !/--output/i.test(texto) && SEGUROS.some((regra) => regra.test(texto));
+    if (SEM_FIM.some((regra) => regra.test(texto))) return { erro: 'Esse comando fica rodando sem parar (servidor ou modo watch). Use iniciar_servidor, que roda em segundo plano.' };
+    const isSeguro = isSemOperadores(texto) && SEGUROS.some((regra) => regra.test(texto));
     return { isSeguro };
 };
 
 const guardarFinal = (atual, pedaco) => (atual + pedaco).slice(-TAMANHO_DA_SAIDA * 2);
 
 // Sem cores e sem os retornos de linha que as barras de progresso usam para se redesenhar.
-const limparSaida = (texto) => texto
+export const limparSaida = (texto) => texto
     .replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, '')
     .split('\n')
     .map((linha) => linha.split('\r').filter(Boolean).at(-1) ?? '')
@@ -55,17 +73,17 @@ const limparSaida = (texto) => texto
 const cortarInicio = (texto) => (texto.length > TAMANHO_DA_SAIDA ? `[... início cortado]\n${texto.slice(-TAMANHO_DA_SAIDA)}` : texto);
 
 // No Windows, matar só o cmd deixaria o npm e o node rodando: o taskkill /T leva a árvore inteira.
-const encerrar = (processo) => {
+export const encerrar = (processo) => {
     if (processo.exitCode !== null) return;
     spawn('taskkill', ['/pid', String(processo.pid), '/T', '/F'], { windowsHide: true });
 };
 
 // No Windows a variável pode se chamar Path ou PATH: fica uma só, com o Node escolhido na frente.
-const montarAmbiente = (ambiente, node) => {
+export const montarAmbiente = (ambiente, node) => {
     const chavePath = Object.keys(ambiente).find((chave) => chave.toLowerCase() === 'path');
     const { [chavePath]: caminhos = '', ...resto } = ambiente;
     // CI=true faz testes e instaladores rodarem uma vez só, sem esperar teclado.
-    return { ...resto, PATH: node ? `${node.pasta};${caminhos}` : caminhos, CI: 'true', FORCE_COLOR: '0', NO_COLOR: '1' };
+    return { ...resto, PATH: node?.pasta ? `${node.pasta};${caminhos}` : caminhos, CI: 'true', FORCE_COLOR: '0', NO_COLOR: '1' };
 };
 
 /**

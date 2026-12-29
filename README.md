@@ -91,7 +91,17 @@ Com a chave **Editar sem perguntar** ligada, no topo, ela segue direto e só mos
 - o comando não está na lista dos seguros (build, teste, lint, `npm install`, `git status/diff/log`) ou junta comandos com `&&` e `|`;
 - ela mudou o `package.json` ou outro arquivo de build sem perguntar e depois quer rodar o build.
 
-Os comandos rodam com a versão do Node do projeto: a do `.nvmrc`, a do campo `engines` do `package.json` ou a 22, entre as instaladas no nvm. Dá para pedir outra: "roda com o Node 16". Servidores e modo watch (`npm run dev`, `npm start`) ficam com você, porque nunca terminam. Cada comando tem até 10 minutos, e o **Parar** interrompe na hora.
+Quando um build, teste, lint ou `tsc` termina, a personagem reage por uns 3 segundos, mesmo no meio da resposta: sorri quando passa e fica emburrada quando falha. Comando parado pelo **Parar** não conta.
+
+Os comandos rodam com a versão do Node do projeto: a do `.nvmrc`, a do campo `engines` do `package.json` ou a 22, entre as instaladas no nvm. Dá para pedir outra: "roda com o Node 16". Se o projeto pede uma versão que não está instalada, ela não roda com outra no lugar: avisa qual falta e como instalar (`nvm install 20`, por exemplo), e só tenta com outra versão se você pedir. Cada comando tem até 10 minutos, e o **Parar** interrompe na hora. Servidores e modo watch, que nunca terminam, vão pela seção abaixo.
+
+## Servidores de desenvolvimento
+
+A Yulow sobe o app em segundo plano: "roda o `npm run dev` do projeto X e vê se sobe sem erro". Ela lê o log para saber se compilou, confere se a página responde (só o código, como 200 ou 500, sem ler o conteúdo) e, depois de alterar um arquivo, olha as linhas novas do log para ver se recompilou ou quebrou. Ela vê o log, não a página: erros que só aparecem no navegador ficam com você.
+
+O servidor continua rodando depois da resposta, para você usar o app, e aparece o botão **Servidores** no topo, com o endereço, o log ao vivo e o botão **Parar**. Todos param quando o YulowCode fecha. Podem rodar até 3 ao mesmo tempo, um por pasta: pedir de novo na mesma pasta usa o que já está no ar.
+
+Subir um servidor segue as regras dos comandos: com a chave **Editar sem perguntar** ligada, os conhecidos (`npm/pnpm/yarn run dev|start|serve`, `dotnet watch`, `dotnet run`, `ng serve`, `npx vite`) sobem direto, a não ser que ela tenha consultado a internet ou mudado um arquivo de build sem perguntar na resposta. Os outros sempre perguntam. Parar não pergunta.
 
 Ela não lê arquivos de senha e chave (`.env`, `.pem`, credenciais, `.ssh`), não mexe em pastas do Windows nem nas pastas `conhecimento/` e `dados/`, e não roda comandos que formatam disco, desligam o PC ou mexem no registro.
 
@@ -128,6 +138,8 @@ server/                 servidor local
 ├── ferramentas.js      o que o Claude pode usar: internet, busca e sugerir anotações
 ├── ferramentasArquivos.js  ler, listar, procurar, ver imagens, criar, editar, mover e apagar arquivos
 ├── ferramentaComando.js    rodar um comando na pasta de um projeto
+├── ferramentaServidor.js   subir, ler o log, conferir o endereço e parar servidores de desenvolvimento
+├── servidoresDev.js    os servidores rodando em segundo plano, com o log; param quando o YulowCode fecha
 ├── buscaPorNome.js     achar arquivos e pastas pelo nome, como o "procurar" do Explorer
 ├── arquivosLocais.js   ler, procurar e preparar edições, sem gravar nada antes da decisão
 ├── documentos.js       o texto de PDF, Word (.docx) e Excel (.xlsx), para a ler_arquivo e para os anexos
@@ -140,12 +152,13 @@ server/                 servidor local
 ├── acoes.js            o registro do que ela fez em cada resposta, salvo na conversa
 ├── desfazer.js         cópias de antes de cada alteração, em dados/desfazer/, e o desfazer
 ├── rotasAcoes.js       endereços /api/aprovacoes e /api/acoes/:id/desfazer
+├── rotasServidores.js  endereços /api/servidores: lista, log e parar
 ├── modelos.js          os modelos da assinatura e o modelo e raciocínio de cada pedido
 ├── ambiente.js         variáveis de ambiente passadas ao Claude, sem chaves de API
 ├── conhecimento.js     lê e pesquisa a pasta conhecimento/
 └── persona.js          jeito de falar da personagem e formato das sugestões
 src/
-├── screens/Chat/       tela (index.jsx), lógica (useChat, useAnexos, useAnotacao, useConversas, useProjetos, useAjustes, useEdicaoPergunta, useInstrucoes) e layout (style.css)
+├── screens/Chat/       tela (index.jsx), lógica (useChat, useAnexos, useAnotacao, useConversas, useProjetos, useAjustes, useEdicaoPergunta, useInstrucoes, useServidores), janelas (Janelas.jsx) e layout (style.css)
 ├── components/
 │   ├── Personagem/     a personagem: desenho (Desenho.jsx), cabelo, quepe e roupa,
 │   │                   olhos e bocas (expressoes.jsx), reações (useHumor.js) e movimentos (style.css)
@@ -160,7 +173,8 @@ src/
 │   ├── HistoricoChat/  conversa completa
 │   ├── ListaConversas/ conversas salvas, agrupadas por projeto
 │   ├── SeletorProjeto/ projeto ativo, no topo
-│   ├── AcoesTopo/      botões do topo: Editar sem perguntar, Sobre você, Conversas, Histórico e Nova conversa
+│   ├── AcoesTopo/      botões do topo: Servidores, Editar sem perguntar, Sobre você, Conversas, Histórico e Nova conversa
+│   ├── JanelaServidores/ servidores de desenvolvimento: endereço, log ao vivo e Parar
 │   ├── JanelaInstrucoes/ editar as instruções de "Sobre você"
 │   ├── JanelaProjeto/  criar projeto e editar nome e notas
 │   ├── CartaoAnotacao/ anotação sugerida pela Yulow, esperando o seu clique

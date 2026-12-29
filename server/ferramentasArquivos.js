@@ -150,11 +150,11 @@ const criarEscrita = (decidir) => [
 
 /**
  * Arquivos e comandos do computador: ler à vontade (menos segredos); criar, editar, mover, apagar e
- * rodar comandos só pelo caminho de decidir, que pergunta ao usuário quando precisa.
+ * rodar comandos ou subir servidores só pelo caminho de decidir, que pergunta ao usuário quando precisa.
  */
-export const criarServidorDeArquivos = ({ decidir, executar }) => createSdkMcpServer({
+export const criarServidorDeArquivos = ({ decidir, executar, servidores }) => createSdkMcpServer({
     name: 'arquivos',
-    tools: [...criarLeitura(), ...criarEscrita(decidir), executar],
+    tools: [...criarLeitura(), ...criarEscrita(decidir), executar, ...servidores],
 });
 
 const getNome = (caminho) => path.basename(String(caminho ?? ''));
@@ -170,6 +170,10 @@ export const DESCRICOES_DE_ARQUIVOS = {
     mcp__arquivos__apagar: ({ caminho }) => `Pedindo para apagar ${getNome(caminho)}`,
     mcp__arquivos__mover: ({ caminho }) => `Preparando para mover ${getNome(caminho)}`,
     mcp__arquivos__executar_comando: ({ comando }) => `Preparando o comando ${String(comando ?? '').slice(0, 60)}`,
+    mcp__arquivos__iniciar_servidor: ({ comando }) => `Preparando o servidor ${String(comando ?? '').slice(0, 60)}`,
+    mcp__arquivos__ler_log_servidor: () => 'Lendo o log do servidor',
+    mcp__arquivos__parar_servidor: () => 'Parando o servidor',
+    mcp__arquivos__conferir_endereco: ({ caminho }) => `Conferindo a página ${caminho ?? '/'}`,
 };
 
 export const FERRAMENTAS_DE_ARQUIVOS = Object.keys(DESCRICOES_DE_ARQUIVOS);

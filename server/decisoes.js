@@ -20,13 +20,15 @@ const getMotivo = ({ acao, isSeguro }, { isEdicaoAutomatica, turno }) => {
     if (acao === 'apagar') return 'apagar';
     if (!isEdicaoAutomatica) return 'manual';
     if (turno.isUsouInternet) return 'internet';
-    if (acao === 'comando' && !isSeguro) return 'comando';
-    if (acao === 'comando' && turno.isAlterouBuild) return 'build';
+    // Servidor roda o script do projeto como um comando: mesmas regras.
+    const isComando = acao === 'comando' || acao === 'servidor';
+    if (isComando && !isSeguro) return 'comando';
+    if (isComando && turno.isAlterouBuild) return 'build';
     return null;
 };
 
 /**
- * Decide cada criação, edição, mudança de lugar, ida para a Lixeira e comando. Devolve { id, isAprovada }:
+ * Decide cada criação, edição, mudança de lugar, ida para a Lixeira, comando e servidor. Devolve { id, isAprovada }:
  * o id é o mesmo que a tela usa para mostrar o resultado depois.
  */
 export const criarDecisao = ({ isEdicaoAutomatica, turno, onEvento, signal }) => async (operacao, { isSeguro = false } = {}) => {

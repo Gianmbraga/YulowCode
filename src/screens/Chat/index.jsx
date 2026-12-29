@@ -4,22 +4,20 @@ import AcoesTopo from '../../components/AcoesTopo';
 import BarraAjustes from '../../components/BarraAjustes';
 import CartaoAnotacao from '../../components/CartaoAnotacao';
 import FaixaEdicao from '../../components/FaixaEdicao';
-import HistoricoChat from '../../components/HistoricoChat';
-import JanelaInstrucoes from '../../components/JanelaInstrucoes';
-import JanelaProjeto from '../../components/JanelaProjeto';
 import ListaAlteracoes from '../../components/ListaAlteracoes';
-import ListaConversas from '../../components/ListaConversas';
 import Personagem from '../../components/Personagem';
 import PromptInput from '../../components/PromptInput';
 import SeletorProjeto from '../../components/SeletorProjeto';
 import Sugestoes from '../../components/Sugestoes';
 import { usePulo } from '../../utils/usePulo';
+import Janelas from './Janelas';
 import { useAjustes } from './useAjustes';
 import { useChat } from './useChat';
 import { useConversas } from './useConversas';
 import { useEdicaoAutomatica } from './useEdicaoAutomatica';
 import { useInstrucoes } from './useInstrucoes';
 import { useProjetos } from './useProjetos';
+import { useServidores } from './useServidores';
 import './style.css';
 
 const SUGESTOES_INICIAIS = ['Quero começar um projeto novo', 'Me ajuda a organizar uma ideia', 'Me explica um conceito de código'];
@@ -30,6 +28,7 @@ const Chat = () => {
     const edicaoAutomatica = useEdicaoAutomatica();
     const ajustes = useAjustes();
     const instrucoes = useInstrucoes();
+    const servidores = useServidores();
     const chat = useChat({
         projetoId: projetos.ativoId,
         isEdicaoAutomatica: edicaoAutomatica.isLigada,
@@ -72,6 +71,8 @@ const Chat = () => {
                 <AcoesTopo
                     isEdicaoAutomatica={edicaoAutomatica.isLigada}
                     hasConversa={chat.hasConversa}
+                    servidoresRodando={servidores.rodando}
+                    onServidores={servidores.abrir}
                     onAlternarEdicao={edicaoAutomatica.alternar}
                     onSobreVoce={instrucoes.abrir}
                     onConversas={conversas.abrirLista}
@@ -82,7 +83,7 @@ const Chat = () => {
 
             <section className="chat__centro">
                 <div ref={bordaRef} className="chat__personagem">
-                    <div ref={puloRef} className="chat__pulo"><Personagem humorDoChat={chat.humor} fasePulo={fasePulo} /></div>
+                    <div ref={puloRef} className="chat__pulo"><Personagem humorDoChat={chat.humor} verificacao={chat.alteracoes.ultimaVerificacao} fasePulo={fasePulo} /></div>
                 </div>
                 {chat.hasConversa && (
                     <CaixaDialogo
@@ -151,52 +152,15 @@ const Chat = () => {
                 <Sugestoes itens={sugestoes} onEscolher={chat.enviarSugestao} />
             </section>
 
-            {isHistoricoAberto && (
-                <HistoricoChat
-                    mensagens={chat.mensagens}
-                    erro={chat.alteracoes.erro}
-                    isDesfazerBloqueado={chat.isCarregando}
-                    onDesfazer={chat.desfazer}
-                    onEditar={(indice) => {
-                        chat.iniciarEdicao(indice);
-                        setIsHistoricoAberto(false);
-                    }}
-                    onFechar={() => setIsHistoricoAberto(false)}
-                />
-            )}
-            {conversas.isAberta && (
-                <ListaConversas
-                    conversas={conversas.conversas}
-                    total={conversas.total}
-                    projetos={projetos.projetos}
-                    conversaAtualId={chat.conversaId}
-                    busca={conversas.busca}
-                    isBuscaNasMensagens={conversas.isBuscaNasMensagens}
-                    isCarregando={conversas.isCarregando}
-                    erro={conversas.erro}
-                    onDigitarBusca={conversas.digitarBusca}
-                    onBuscarNasMensagens={conversas.buscarNasMensagens}
-                    onEscolher={conversas.escolher}
-                    onRenomear={conversas.renomear}
-                    onExportar={conversas.exportar}
-                    onMover={conversas.mover}
-                    onApagar={conversas.apagar}
-                    onFechar={conversas.fecharLista}
-                />
-            )}
-            {instrucoes.isAberta && (
-                <JanelaInstrucoes texto={instrucoes.texto} erro={instrucoes.erro} isSalvando={instrucoes.isSalvando} onSalvar={instrucoes.salvar} onFechar={instrucoes.fechar} />
-            )}
-            {projetos.edicao && (
-                <JanelaProjeto
-                    projeto={projetos.edicao.projeto}
-                    erro={projetos.erro}
-                    isSalvando={projetos.isSalvando}
-                    onSalvar={projetos.salvar}
-                    onApagar={projetos.apagar}
-                    onFechar={projetos.fecharEdicao}
-                />
-            )}
+            <Janelas
+                chat={chat}
+                conversas={conversas}
+                projetos={projetos}
+                instrucoes={instrucoes}
+                servidores={servidores}
+                isHistoricoAberto={isHistoricoAberto}
+                onFecharHistorico={() => setIsHistoricoAberto(false)}
+            />
         </main>
     );
 };

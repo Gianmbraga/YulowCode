@@ -35,11 +35,13 @@ const RESUMOS = {
     apagar: ({ caminho }) => `mandou para a Lixeira ${caminho}`,
     mover: ({ caminho, destino }) => `moveu ${caminho} para ${destino}`,
     comando: ({ comando, caminho, node, resultado }) => `rodou \`${comando}\` em ${caminho}${node ? ` com Node ${node}` : ''}: ${descreverResultado(resultado)}`,
+    servidor: ({ comando, caminho, node, resultado }) => `iniciou o servidor \`${comando}\` em ${caminho}${node ? ` com Node ${node}` : ''}${resultado?.servidor?.endereco ? `, em ${resultado.servidor.endereco}` : ''}${resultado?.isFalhou ? ': não subiu' : ''}`,
+    parar: ({ comando, caminho }) => `parou o servidor \`${comando}\` em ${caminho}`,
 };
 
 const getResumo = (acao) => {
     const resumo = RESUMOS[acao.acao]?.(acao) ?? acao.acao;
-    if (acao.estado === 'recusada') return `[recusado pelo usuário: ${resumo.replace(/^rodou/, 'rodar')}]`;
+    if (acao.estado === 'recusada') return `[recusado pelo usuário: ${resumo.replace(/^rodou/, 'rodar').replace(/^iniciou/, 'iniciar')}]`;
     return `[${resumo}${acao.isAutomatica ? ', sem perguntar' : ''}]`;
 };
 
@@ -50,7 +52,8 @@ const getLinhasMudadas = (linhas = []) => linhas
 
 const getDetalhe = (acao) => {
     if (acao.estado === 'recusada') return [];
-    if (acao.acao === 'comando') return acao.resultado?.saida ? [acao.resultado.saida.slice(-SAIDA_NA_BUSCA)] : [];
+    if (acao.acao === 'comando' || acao.acao === 'servidor') return acao.resultado?.saida ? [acao.resultado.saida.slice(-SAIDA_NA_BUSCA)] : [];
+    if (acao.acao === 'parar') return acao.saida ? [acao.saida.slice(-SAIDA_NA_BUSCA)] : [];
     return getLinhasMudadas(acao.linhas);
 };
 

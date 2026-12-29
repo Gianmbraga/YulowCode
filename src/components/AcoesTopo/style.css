@@ -30,3 +30,16 @@
 @media (max-width: 600px) {
     .acoes-topo button { padding: 8px 12px; }
 }
+
+/* Servidores rodando: uma bolinha verde, como uma luz de "ligado". */
+.acoes-topo__servidores::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    vertical-align: 1px;
+    background: #9fe0a2;
+    border-radius: 50%;
+    box-shadow: 0 0 6px #9fe0a2;
+}

@@ -3,11 +3,15 @@ import './style.css';
 
 const getNome = (caminho) => caminho.split(/[\\/]/).pop();
 
-const PEDIDOS = { criar: 'Yulow quer criar', editar: 'Yulow quer alterar', apagar: 'Yulow quer mandar para a Lixeira', mover: 'Yulow quer mover', comando: 'Yulow quer rodar' };
-const FEITOS = { criar: 'Criado', editar: 'Alterado', apagar: 'Na Lixeira', mover: 'Movido' };
-const BOTOES = { criar: 'Aplicar', editar: 'Aplicar', apagar: 'Mandar para a Lixeira', mover: 'Mover', comando: 'Rodar' };
+const PEDIDOS = { criar: 'Yulow quer criar', editar: 'Yulow quer alterar', apagar: 'Yulow quer mandar para a Lixeira', mover: 'Yulow quer mover', comando: 'Yulow quer rodar', servidor: 'Yulow quer iniciar o servidor' };
+const FEITOS = { criar: 'Criado', editar: 'Alterado', apagar: 'Na Lixeira', mover: 'Movido', parar: 'Servidor parado' };
+const BOTOES = { criar: 'Aplicar', editar: 'Aplicar', apagar: 'Mandar para a Lixeira', mover: 'Mover', comando: 'Rodar', servidor: 'Iniciar' };
 
 const getFeito = ({ acao, resultado }) => {
+    if (acao === 'servidor') {
+        if (!resultado) return 'Iniciando';
+        return resultado.isFalhou || resultado.servidor?.estado === 'caiu' ? 'Não subiu' : 'Servidor iniciado';
+    }
     if (acao !== 'comando') return FEITOS[acao];
     if (!resultado) return 'Rodando';
     return resultado.codigo === 0 && !resultado.motivoDoFim ? 'Rodou' : 'Falhou';
@@ -28,7 +32,7 @@ const MOTIVOS = {
 };
 
 const getAlvo = ({ acao, caminho, destino, comando }) => {
-    if (acao === 'comando') return <code>{comando}</code>;
+    if (acao === 'comando' || acao === 'servidor' || acao === 'parar') return <code>{comando}</code>;
     if (acao === 'mover') return `${getNome(caminho)} → ${getNome(destino)}`;
     return getNome(caminho);
 };
@@ -58,7 +62,7 @@ const CartaoAlteracao = ({ alteracao, onAplicar, onRecusar, onDesfazer, isDesfaz
     const { estado, acao, caminho, inicio, motivo, resultado, isDesfazivel } = alteracao;
     const hasDesfazer = Boolean(onDesfazer) && isDesfazivel && estado === 'aplicada';
     const isPendente = estado === 'pendente' || estado === 'enviando';
-    const isRodando = acao === 'comando' && estado === 'aplicada' && !resultado;
+    const isRodando = (acao === 'comando' || acao === 'servidor') && estado === 'aplicada' && !resultado;
     const cabecalho = (
         <>
             <span className="alteracao__rotulo">{TITULOS[estado](alteracao)}</span>

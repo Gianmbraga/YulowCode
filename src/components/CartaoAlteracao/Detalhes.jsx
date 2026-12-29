@@ -31,6 +31,20 @@ const Resultado = ({ resultado }) => {
     );
 };
 
+// O endereço vem do log do servidor, sempre do próprio computador (localhost): abre no navegador do usuário.
+const Servidor = ({ resultado }) => {
+    if (!resultado) return <p className="alteracao__rodando">Iniciando...</p>;
+    const { servidor, isReaproveitado, saida } = resultado;
+    return (
+        <>
+            {isReaproveitado && <p className="alteracao__info">Já havia um servidor rodando nessa pasta; ela usou o mesmo.</p>}
+            {servidor?.endereco && <p className="alteracao__info">Endereço: <a href={servidor.endereco} target="_blank" rel="noopener noreferrer">{servidor.endereco}</a></p>}
+            {servidor?.estado === 'caiu' && <p className="alteracao__motivo">O servidor caiu logo depois de subir (código {servidor.codigo}).</p>}
+            <pre className="alteracao__saida">{saida || '(sem saída ainda)'}</pre>
+        </>
+    );
+};
+
 const DETALHES = {
     criar: ({ caminho, linhas }) => (<><Caminho>{caminho}</Caminho><Diferenca linhas={linhas} /></>),
     editar: ({ caminho, linhas }) => (<><Caminho>{caminho}</Caminho><Diferenca linhas={linhas} /></>),
@@ -51,6 +65,19 @@ const DETALHES = {
             <pre className="alteracao__comando">{comando}</pre>
             <Caminho>em {caminho}{node ? ` · Node ${node}` : ''}</Caminho>
             {estado === 'aplicada' && <Resultado resultado={resultado} />}
+        </>
+    ),
+    servidor: ({ comando, caminho, node, estado, resultado }) => (
+        <>
+            <pre className="alteracao__comando">{comando}</pre>
+            <Caminho>em {caminho}{node ? ` · Node ${node}` : ''} · continua rodando depois da resposta</Caminho>
+            {estado === 'aplicada' && <Servidor resultado={resultado} />}
+        </>
+    ),
+    parar: ({ caminho, saida }) => (
+        <>
+            <Caminho>em {caminho}</Caminho>
+            {saida && <pre className="alteracao__saida">{saida}</pre>}
         </>
     ),
 };

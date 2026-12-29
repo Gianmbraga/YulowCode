@@ -12,6 +12,7 @@ import { escolherModelo, listarModelos } from './modelos.js';
 import { encaminharAcoes } from './rotasAcoes.js';
 import { encaminharConversas } from './rotasConversas.js';
 import { encaminharProjetos } from './rotasProjetos.js';
+import { encaminharServidores } from './rotasServidores.js';
 
 const ROTA_ANEXO = /^\/api\/anexos\/([^/]+)$/;
 // Imagens e PDFs vêm em base64 no mesmo pedido; as outras rotas continuam com o limite pequeno.
@@ -126,6 +127,7 @@ const encaminhar = async (req, res) => {
     if (await encaminharProjetos(req, res, pathname)) return undefined;
 
     if (await encaminharAcoes(req, res, pathname)) return undefined;
+    if (await encaminharServidores(req, res, pathname)) return undefined;
     if (await encaminharConversas(req, res, url)) return undefined;
 
     const [, arquivo] = pathname.match(ROTA_ANEXO) ?? [];

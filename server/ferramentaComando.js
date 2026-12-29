@@ -18,7 +18,7 @@ const descreverFim = ({ codigo, saida, motivoDoFim }) => [
 ].join('\n\n');
 
 // A pasta segue as regras de gravação: um comando pode mudar arquivos ali.
-const validarPasta = async (entrada) => {
+export const validarPasta = async (entrada) => {
     const { caminho, erro } = await validarEscrita(entrada);
     if (erro) return { erro };
     const info = await stat(caminho).catch(() => null);
@@ -44,12 +44,14 @@ export const criarFerramentaDeComando = ({ decidir, onEvento, ambiente, signal }
         if (erro) return responder(erro);
 
         const node = await escolherNode({ pasta: pasta.caminho, pedida });
+        if (node?.erro) return responder(node.erro);
         const operacao = { acao: 'comando', comando: comando.trim(), caminho: pasta.caminho, node: node?.versao ?? null };
         const { id, isAprovada } = await decidir(operacao, { isSeguro });
         if (!isAprovada) return responder('O usuário recusou o comando. Nada foi rodado. Pergunte o que ele prefere.');
 
         const resultado = await executarComando({ comando: operacao.comando, pasta: pasta.caminho, node, ambiente, signal });
-        onEvento({ tipo: 'resultado', id, ...resultado });
+        // O comando vai junto para a tela saber se foi um build ou teste, que a personagem comemora ou lamenta.
+        onEvento({ tipo: 'resultado', id, comando: operacao.comando, ...resultado });
         return responder(descreverFim(resultado));
     },
 );

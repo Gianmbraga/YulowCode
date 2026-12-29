@@ -5,6 +5,7 @@ import { getAmbienteSemChave } from './ambiente.js';
 import { getDocumentos } from './conhecimento.js';
 import { criarDecisao } from './decisoes.js';
 import { criarFerramentaDeComando } from './ferramentaComando.js';
+import { criarFerramentasDeServidor } from './ferramentaServidor.js';
 import { autorizarFerramenta, criarServidorDeChats, descreverFerramenta, registrarEnderecos } from './ferramentas.js';
 import { criarServidorDeArquivos } from './ferramentasArquivos.js';
 import { lerInstrucoes } from './instrucoes.js';
@@ -74,6 +75,7 @@ export async function* conversar({ prompt, arquivos = [], sessionId, resumeSessi
     const { signal } = abortController;
     const decidir = criarDecisao({ isEdicaoAutomatica, turno, onEvento, signal });
     const executar = criarFerramentaDeComando({ decidir, onEvento, ambiente: getAmbienteSemChave(), signal });
+    const servidores = criarFerramentasDeServidor({ decidir, onEvento, ambiente: getAmbienteSemChave(), signal });
 
     const mensagens = query({
         prompt: montarEntrada({ prompt, arquivos }),
@@ -93,7 +95,7 @@ export async function* conversar({ prompt, arquivos = [], sessionId, resumeSessi
             tools: FERRAMENTAS_DA_INTERNET,
             mcpServers: {
                 chats: criarServidorDeChats({ conversaAtualId: conversaId, onSugerirAnotacao }),
-                arquivos: criarServidorDeArquivos({ decidir, executar }),
+                arquivos: criarServidorDeArquivos({ decidir, executar, servidores }),
             },
             canUseTool: autorizarFerramenta,
             settingSources: [],

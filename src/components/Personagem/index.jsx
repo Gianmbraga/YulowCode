@@ -5,9 +5,10 @@ import './style.css';
 
 const limitar = (valor) => Math.max(-1, Math.min(1, valor));
 
-const Personagem = ({ humorDoChat, fasePulo = null }) => {
+/** verificacao é o último build ou teste da resposta, { id, isSucesso }, para ela comemorar ou lamentar. */
+const Personagem = ({ humorDoChat, verificacao = null, fasePulo = null }) => {
     const botaoRef = useRef(null);
-    const { humor, fala, cutucar } = useHumor({ humorDoChat, alvoRef: botaoRef });
+    const { humor, fala, cutucar } = useHumor({ humorDoChat, verificacao, alvoRef: botaoRef });
 
     // Vai direto para o CSS: renderizar o React a cada movimento do mouse seria pesado.
     useEffect(() => {

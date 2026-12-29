@@ -80,3 +80,4 @@
 @media (prefers-reduced-motion: reduce) {
     .alteracao__rodando { animation: none; }
 }
+.alteracao__info a { color: var(--cor-ouro); font-family: var(--fonte-codigo); }

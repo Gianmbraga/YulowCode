@@ -22,10 +22,12 @@ const VERBOS = {
     apagar: ['Mandou para a Lixeira', 'Pediu para mandar para a Lixeira'],
     mover: ['Moveu', 'Pediu para mover'],
     comando: ['Rodou', 'Pediu para rodar'],
+    servidor: ['Iniciou o servidor', 'Pediu para iniciar o servidor'],
+    parar: ['Parou o servidor', 'Parou o servidor'],
 };
 
 const descreverAlvo = ({ acao, caminho, destino, comando }) => {
-    if (acao === 'comando') return `\`${comando}\` em \`${caminho}\``;
+    if (acao === 'comando' || acao === 'servidor' || acao === 'parar') return `\`${comando}\` em \`${caminho}\``;
     if (acao === 'mover') return `\`${caminho}\` para \`${destino}\``;
     return `\`${caminho}\``;
 };

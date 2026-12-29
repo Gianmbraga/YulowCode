@@ -1,8 +1,16 @@
 import './style.css';
 
-/** Os botões do topo da tela. Histórico e Nova conversa só aparecem com uma conversa aberta. */
-const AcoesTopo = ({ isEdicaoAutomatica, hasConversa, onAlternarEdicao, onSobreVoce, onConversas, onHistorico, onNovaConversa }) => (
+/**
+ * Os botões do topo da tela. Histórico e Nova conversa só aparecem com uma conversa aberta, e Servidores
+ * só quando há algum rodando.
+ */
+const AcoesTopo = ({ isEdicaoAutomatica, hasConversa, servidoresRodando = 0, onAlternarEdicao, onSobreVoce, onConversas, onHistorico, onNovaConversa, onServidores }) => (
     <nav className="acoes-topo">
+        {servidoresRodando > 0 && (
+            <button type="button" className="acoes-topo__servidores" onClick={onServidores} title="Servidores de desenvolvimento que a Yulow subiu">
+                Servidores ({servidoresRodando})
+            </button>
+        )}
         <button
             type="button"
             className={`acoes-topo__chave ${isEdicaoAutomatica ? 'acoes-topo__chave--ligada' : ''}`}

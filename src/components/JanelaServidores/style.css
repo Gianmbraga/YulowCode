@@ -1,0 +1,67 @@
+.servidores__corpo { display: flex; flex-direction: column; gap: 12px; padding: 18px 24px 22px; }
+.servidores__vazio, .servidores__dica { margin: 0; color: var(--cor-apagado); font-size: 0.9rem; }
+.servidores__erro { margin: 0; color: var(--cor-destaque-claro); }
+
+.servidores__lista { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+.servidores__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 10px 14px;
+    background: var(--cor-tinta);
+    border: 1px solid var(--cor-divisoria);
+    border-radius: 14px;
+}
+
+.servidores__item--escolhido { border-color: var(--cor-ouro); }
+
+.servidores__resumo {
+    display: flex;
+    flex: 1 1 260px;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 0;
+    color: var(--cor-papel);
+    font: 500 0.9rem var(--fonte-texto);
+    text-align: left;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.servidores__resumo code { color: var(--cor-ouro); font: 0.88rem var(--fonte-codigo); }
+.servidores__pasta { color: var(--cor-apagado); font-size: 0.82rem; }
+.servidores__estado { font-weight: 700; font-size: 0.82rem; }
+.servidores__estado--rodando { color: #9fe0a2; }
+.servidores__estado--parado { color: var(--cor-apagado); }
+.servidores__estado--caiu { color: var(--cor-destaque-claro); }
+
+.servidores__item a { color: var(--cor-ouro); font: 0.88rem var(--fonte-codigo); }
+
+.servidores__parar {
+    padding: 5px 14px;
+    color: var(--cor-papel);
+    font: 700 0.85rem var(--fonte-texto);
+    background: none;
+    border: 1px solid var(--cor-divisoria);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.servidores__parar:hover { color: var(--cor-tinta); background: var(--cor-destaque-claro); border-color: var(--cor-destaque-claro); }
+
+.servidores__log {
+    max-height: 40vh;
+    margin: 0;
+    padding: 10px 14px;
+    overflow: auto;
+    color: var(--cor-apagado);
+    font: 0.8rem/1.45 var(--fonte-codigo);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: var(--cor-tinta);
+    border-radius: 12px;
+}
