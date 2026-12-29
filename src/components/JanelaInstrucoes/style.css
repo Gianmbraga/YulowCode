@@ -1,0 +1,37 @@
+.instrucoes form { display: flex; flex-direction: column; gap: 14px; padding: 20px 24px 24px; }
+.instrucoes__dica { margin: 0; color: var(--cor-apagado); font-size: 0.92rem; }
+
+.instrucoes textarea {
+    min-height: 180px;
+    padding: 12px 14px;
+    color: var(--cor-papel);
+    font: 500 0.95rem/1.55 var(--fonte-texto);
+    background: var(--cor-tinta);
+    border: 1px solid var(--cor-divisoria);
+    border-radius: 14px;
+    outline: 0;
+    resize: vertical;
+}
+
+.instrucoes textarea:focus { border-color: var(--cor-ouro); }
+
+.instrucoes__arquivo { display: flex; justify-content: space-between; gap: 12px; margin: 0; color: var(--cor-apagado); font-size: 0.85rem; }
+.instrucoes__arquivo code { color: var(--cor-ouro); font-family: var(--fonte-codigo); }
+.instrucoes__contador { flex: none; }
+.instrucoes__erro { margin: 0; color: var(--cor-destaque-claro); }
+.instrucoes__falha { padding: 24px; }
+
+.instrucoes footer { display: flex; justify-content: flex-end; gap: 10px; }
+
+.instrucoes footer button {
+    padding: 9px 18px;
+    color: var(--cor-papel);
+    font: 700 0.92rem var(--fonte-texto);
+    background: none;
+    border: 1px solid var(--cor-divisoria);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.instrucoes footer .instrucoes__salvar { color: var(--cor-tinta); background: var(--cor-ouro); border-color: var(--cor-ouro); }
+.instrucoes footer .instrucoes__salvar:disabled { color: var(--cor-apagado); background: none; border-color: var(--cor-divisoria); cursor: default; }

@@ -1,0 +1,35 @@
+.previa { width: min(1280px, calc(100vw - 32px)); height: 88vh; max-height: 88vh; overflow: hidden; }
+/* Só quando aberta: com display próprio o dialog apareceria mesmo fechado. */
+.previa[open] { display: flex; flex-direction: column; }
+
+.previa__barra {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--cor-divisoria);
+}
+
+.previa__scripts { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 260px; color: var(--cor-apagado); font-size: 0.85rem; }
+.previa__scripts--desligados span { color: var(--cor-ouro); }
+.previa__acoes { display: flex; gap: 6px; margin-left: auto; }
+
+.previa__barra button {
+    flex: none;
+    padding: 5px 14px;
+    color: var(--cor-papel);
+    font: 700 0.85rem var(--fonte-texto);
+    background: var(--cor-tinta);
+    border: 1px solid var(--cor-divisoria);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.previa__barra button:hover { color: var(--cor-tinta); background: var(--cor-ouro); border-color: var(--cor-ouro); }
+
+/* Fundo branco: é o padrão de uma página sem estilo, e o que a maioria dos códigos espera. */
+.previa__quadro { flex: 1; width: 100%; min-height: 0; background: #fff; border: 0; }
+.previa__aviso { margin: 0; padding: 24px; color: var(--cor-apagado); }

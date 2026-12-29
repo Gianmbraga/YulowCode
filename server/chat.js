@@ -7,6 +7,7 @@ import { criarDecisao } from './decisoes.js';
 import { criarFerramentaDeComando } from './ferramentaComando.js';
 import { autorizarFerramenta, criarServidorDeChats, descreverFerramenta, registrarEnderecos } from './ferramentas.js';
 import { criarServidorDeArquivos } from './ferramentasArquivos.js';
+import { lerInstrucoes } from './instrucoes.js';
 import { criarPersona } from './persona.js';
 
 // Uma pasta só da Yulow: assim as sessões dela não se misturam com as do Claude Code neste projeto.
@@ -84,7 +85,7 @@ export async function* conversar({ prompt, arquivos = [], sessionId, resumeSessi
             cwd: PASTA_SESSOES,
             model: modelo,
             effort: esforco,
-            systemPrompt: criarPersona({ documentos: await getDocumentos(), projeto }),
+            systemPrompt: criarPersona({ documentos: await getDocumentos(), projeto, instrucoes: await lerInstrucoes() }),
             includePartialMessages: true,
             env: getAmbienteSemChave(),
             // Internet, memória, arquivos e comandos só pelas ferramentas da Yulow, que perguntam quando precisa.

@@ -42,6 +42,12 @@ Numa conversa nova, a Yulow consegue procurar nas outras conversas salvas, além
 
 O arquivo de cada conversa fica em `dados/conversas/`. O que o Claude lembra delas fica em `~/.claude/projects/`, numa pasta separada das sessões do Claude Code. Se essa memória for apagada, a conversa continua mesmo assim: o histórico salvo vai junto na mensagem seguinte.
 
+## Sobre você
+
+O botão **Sobre você**, no topo, abre as instruções que a Yulow segue em todas as conversas, de qualquer projeto: quem você é, a stack que usa e como prefere as respostas. Por exemplo: "Trabalho com React e .NET. Prefiro respostas curtas e código com nomes em português". É como as instruções personalizadas do claude.ai.
+
+Diferente das notas de um projeto, só você escreve aqui: a Yulow não sugere nem altera. O texto fica em `dados/instrucoes.md`, que também abre no VS Code, e vale a partir da mensagem seguinte.
+
 ## Pré-visualização
 
 Blocos de código em `html`, `svg` e `mermaid` ganham o botão **Visualizar**, que abre o resultado numa janela grande: a página funcionando, a imagem ou o diagrama desenhado. Peça algo como "faz uma tela de login" ou "desenha o fluxo desse cadastro". A janela também tem **Recarregar** e **Baixar**.
@@ -62,7 +68,8 @@ Pelo clipe, arrastando para a caixa ou colando (Ctrl+V), dá para mandar:
 
 - **Código e texto** de qualquer extensão, até 200 KB por arquivo. Texto colado com mais de 15 linhas também vira anexo.
 - **Imagens e prints** (PNG, JPG, GIF, WebP), até 20 MB. Antes de enviar, a página reduz a imagem para no máximo 1568 px no lado maior, que é o que o Claude enxerga de qualquer jeito.
-- **PDF**, até 10 MB.
+- **PDF**, até 10 MB. O Claude lê o texto e vê as páginas, então funciona até com PDF escaneado.
+- **Word (`.docx`) e Excel (`.xlsx`)**, até 20 MB. O servidor converte em texto na hora, sem guardar o arquivo, e ele entra como um anexo de texto: o Excel aba por aba, com as colunas separadas por tab. Se o texto passar de 200 KB, peça para a Yulow ler pelo caminho do arquivo, que vai em partes.
 
 Imagens e PDFs ficam guardados em `dados/anexos/` e aparecem no Histórico. Ao apagar a conversa, eles são apagados junto.
 
@@ -70,7 +77,7 @@ Imagens e PDFs ficam guardados em `dados/anexos/` e aparecem no Histórico. Ao a
 
 A Yulow lê qualquer arquivo de texto ou código do computador, lista pastas e procura texto dentro delas. Basta citar o caminho completo: "vai em `C:\Projetos\app\src\index.js` e pega a função X".
 
-Ela também abre imagens das pastas (PNG, JPG, GIF e WebP), como um print salvo.
+Ela também abre imagens das pastas (PNG, JPG, GIF e WebP), como um print salvo, e lê PDF, Word (`.docx`) e Excel (`.xlsx`): "lê a planilha `C:\Relatorios\custos.xlsx` e me diz o total de janeiro". Esses documentos chegam para ela como texto, o PDF por página e o Excel por aba. Ela só lê esses formatos, sem criar nem editar; para entregar uma tabela, gera um `.csv`, que abre no Excel. Formatos antigos (`.doc`, `.xls`) precisam ser salvos no novo antes, e um PDF escaneado, sem texto, deve ir pelo clipe, que manda as páginas como imagem.
 
 Quando você pede, ela cria, altera, move e renomeia arquivos, manda para a Lixeira e roda comandos como `npm run build`, `npm test`, `dotnet build` e `git status`. Antes de cada ação aparece um cartão com o que vai acontecer: a diferença do arquivo, os caminhos ou o comando e a pasta. Um comando aprovado mostra a saída no mesmo cartão quando termina.
 
@@ -114,6 +121,7 @@ server/                 servidor local
 ├── conversas.js        lê, salva e apaga as conversas em dados/conversas/
 ├── anexos.js           imagens e PDFs das conversas em dados/anexos/
 ├── projetos.js         projetos e notas em dados/projetos/
+├── instrucoes.js       as instruções de "Sobre você", em dados/instrucoes.md
 ├── memoria.js          junta conhecimento/, as conversas salvas e as notas dos projetos para a busca
 ├── prompt.js           monta o texto enviado ao Claude: pergunta, anexos e histórico
 ├── chat.js             conversa com o Claude pelo Agent SDK
@@ -122,6 +130,7 @@ server/                 servidor local
 ├── ferramentaComando.js    rodar um comando na pasta de um projeto
 ├── buscaPorNome.js     achar arquivos e pastas pelo nome, como o "procurar" do Explorer
 ├── arquivosLocais.js   ler, procurar e preparar edições, sem gravar nada antes da decisão
+├── documentos.js       o texto de PDF, Word (.docx) e Excel (.xlsx), para a ler_arquivo e para os anexos
 ├── operacoesArquivos.js  Lixeira, mover e ler imagens
 ├── comandos.js         quais comandos rodam, quais são seguros, e rodar com limite de tempo
 ├── versaoNode.js       a versão do Node de cada projeto, pelo nvm
@@ -136,7 +145,7 @@ server/                 servidor local
 ├── conhecimento.js     lê e pesquisa a pasta conhecimento/
 └── persona.js          jeito de falar da personagem e formato das sugestões
 src/
-├── screens/Chat/       tela (index.jsx), lógica (useChat, useAnexos, useAnotacao, useConversas, useProjetos, useAjustes, useEdicaoPergunta) e layout (style.css)
+├── screens/Chat/       tela (index.jsx), lógica (useChat, useAnexos, useAnotacao, useConversas, useProjetos, useAjustes, useEdicaoPergunta, useInstrucoes) e layout (style.css)
 ├── components/
 │   ├── Personagem/     a personagem: desenho (Desenho.jsx), cabelo, quepe e roupa,
 │   │                   olhos e bocas (expressoes.jsx), reações (useHumor.js) e movimentos (style.css)
@@ -151,13 +160,15 @@ src/
 │   ├── HistoricoChat/  conversa completa
 │   ├── ListaConversas/ conversas salvas, agrupadas por projeto
 │   ├── SeletorProjeto/ projeto ativo, no topo
+│   ├── AcoesTopo/      botões do topo: Editar sem perguntar, Sobre você, Conversas, Histórico e Nova conversa
+│   ├── JanelaInstrucoes/ editar as instruções de "Sobre você"
 │   ├── JanelaProjeto/  criar projeto e editar nome e notas
 │   ├── CartaoAnotacao/ anotação sugerida pela Yulow, esperando o seu clique
 │   ├── FaixaEdicao/    aviso acima do campo quando uma pergunta está sendo editada
 │   ├── BarraAjustes/   modelo, raciocínio e aviso ao terminar, abaixo do campo
 │   ├── CartaoAlteracao/ ação no computador para aprovar, e a saída dos comandos
 │   └── ListaAlteracoes/ os cartões das ações da resposta atual
-├── services/           comunicação com o servidor (ChatAPI, ConversasAPI, ProjetosAPI, AlteracoesAPI, ModelosAPI)
+├── services/           comunicação com o servidor (ChatAPI, ConversasAPI, ProjetosAPI, AlteracoesAPI, ModelosAPI, InstrucoesAPI, DocumentosAPI)
 ├── globals/styles/     cores e fontes (theme.css) e cores do realce de código (sintaxe.css)
 └── utils/              pincel dos desenhos (traco.js), anexos, datas, efeito de digitação, leitura das sugestões, tempo de ausência, avisos ao terminar (avisos.js), exportar conversa em Markdown, montar a pré-visualização isolada (previa.js) e desenhar diagramas (useDiagrama.js)
 ```

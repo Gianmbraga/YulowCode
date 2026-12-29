@@ -46,7 +46,7 @@ const SO_LEITURA = { annotations: { readOnlyHint: true }, alwaysLoad: true };
 const criarLeitura = () => [
     tool(
         'ler_arquivo',
-        'Lê um arquivo de texto ou código do computador do usuário, com o número de cada linha. Arquivos grandes vêm em partes: use inicio para continuar.',
+        'Lê um arquivo do computador do usuário, com o número de cada linha: texto, código, e também PDF, Word (.docx) e Excel (.xlsx), que chegam convertidos em texto (o PDF por página, o Excel por aba, com as colunas separadas por tab). Arquivos grandes vêm em partes: use inicio para continuar.',
         { caminho: CAMINHO, inicio: z.number().int().min(1).optional(), linhas: z.number().int().min(1).max(2000).optional() },
         comValidacao(validarLeitura, lerArquivo),
         SO_LEITURA,

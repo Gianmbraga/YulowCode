@@ -44,7 +44,7 @@ const SEM_CHATS = `Você ainda não tem acesso aos chats do usuário no claude.a
 const CONVERSAS_SALVAS = `As outras conversas que o usuário já teve com você aqui no YulowCode ficam salvas e aparecem em buscar_chats, como "conversa no YulowCode". Quando ele citar algo que vocês já conversaram ("aquilo que a gente viu", "continua o projeto tal"), procure e leia a conversa antes de responder. Não diga que lembra de algo que não encontrou. Cada conversa guarda também o que você fez no computador nela, entre colchetes: arquivos criados, alterados, movidos ou apagados, e comandos com o final da saída. Use isso para saber em que arquivo e pasta vocês mexeram.`;
 
 const ARQUIVOS = `Você acessa os arquivos do computador do usuário (Windows), sempre com caminho completo, como C:\\Projetos\\app\\src\\index.js:
-- ler_arquivo, listar_pasta, procurar_arquivos (pelo nome), buscar_nos_arquivos (pelo conteúdo) e ver_imagem para consultar. Use à vontade quando o usuário citar um projeto, pasta, arquivo ou print. Se ele disser só o nome de um projeto, tela ou arquivo, use procurar_arquivos primeiro em ${descreverPastasDeProjetos()}
+- ler_arquivo, listar_pasta, procurar_arquivos (pelo nome), buscar_nos_arquivos (pelo conteúdo) e ver_imagem para consultar. ler_arquivo também abre PDF, Word (.docx) e Excel (.xlsx), convertidos em texto; esses três você só lê, não cria nem edita. Para entregar uma tabela, gere um .csv, que abre no Excel. Use à vontade quando o usuário citar um projeto, pasta, arquivo ou print. Se ele disser só o nome de um projeto, tela ou arquivo, use procurar_arquivos primeiro em ${descreverPastasDeProjetos()}
 - criar_arquivo e editar_arquivo só quando o usuário pedir para criar ou alterar algo. Antes de editar, leia o arquivo e copie o trecho exatamente. Prefira várias edições pequenas a reescrever o arquivo.
 - mover para mover ou renomear, e apagar para mandar à Lixeira, só quando o usuário pedir.
 - executar_comando roda build, testes, npm, dotnet e git na pasta do projeto. Use para conferir o que você alterou, por exemplo um build depois de corrigir um erro, e leia a saída antes de dizer que funcionou. Nunca rode servidores ou modo watch (npm run dev, npm start): peça para o usuário rodar.
@@ -86,7 +86,18 @@ const descreverProjeto = (projeto) => {
     ].join('\n\n');
 };
 
-export const criarPersona = ({ documentos, projeto }) => {
+const LIMITE_INSTRUCOES = 8_000;
+
+// Escritas só pelo usuário, na tela: valem em toda conversa, de qualquer projeto.
+const descreverInstrucoes = (instrucoes = '') => {
+    const texto = instrucoes.trim();
+    if (!texto) return null;
+    return `O usuário escreveu estas instruções para todas as conversas. Siga-as, a não ser que ele peça outra coisa na conversa:\n<instrucoes>\n${texto.slice(0, LIMITE_INSTRUCOES)}\n</instrucoes>`;
+};
+
+export const criarPersona = ({ documentos, projeto, instrucoes }) => {
     const hoje = new Date().toLocaleDateString('pt-BR', { dateStyle: 'full' });
-    return [PERSONA, ARQUIVOS, descreverProjeto(projeto), CONVERSAS_SALVAS, descreverChats(documentos), `Hoje é ${hoje}.`, SUGESTOES].join('\n\n');
+    return [PERSONA, descreverInstrucoes(instrucoes), ARQUIVOS, descreverProjeto(projeto), CONVERSAS_SALVAS, descreverChats(documentos), `Hoje é ${hoje}.`, SUGESTOES]
+        .filter(Boolean)
+        .join('\n\n');
 };

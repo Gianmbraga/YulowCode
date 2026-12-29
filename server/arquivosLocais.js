@@ -2,6 +2,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { gravarComSeguranca } from './arquivos.js';
 import { isSecreto, PASTAS_IGNORADAS } from './caminhos.js';
+import { extrairTexto, isDocumento } from './documentos.js';
 
 const TAMANHO_MAXIMO_LEITURA = 2 * 1024 * 1024;
 const TAMANHO_MAXIMO_BUSCA = 1024 * 1024;
@@ -21,9 +22,12 @@ const lerTexto = async (caminho, tamanhoMaximo) => {
     return isBinario(texto) ? { erro: 'Não é um arquivo de texto.' } : { texto };
 };
 
+// PDF, Word e Excel viram texto antes; o resto precisa já ser texto.
+const lerConteudo = (caminho) => (isDocumento(caminho) ? extrairTexto(caminho) : lerTexto(caminho, TAMANHO_MAXIMO_LEITURA));
+
 /** Um trecho do arquivo com o número de cada linha, como num editor. */
 export const lerArquivo = async ({ caminho, inicio = 1, linhas = LINHAS_POR_LEITURA }) => {
-    const { texto, erro } = await lerTexto(caminho, TAMANHO_MAXIMO_LEITURA);
+    const { texto, erro } = await lerConteudo(caminho);
     if (erro) return erro;
     const todas = texto.split(/\r?\n/);
     const fim = Math.min(todas.length, inicio + linhas - 1);
@@ -119,6 +123,7 @@ const adaptarQuebras = (conteudo, trecho) => (conteudo.includes('\r\n') ? trecho
 
 /** Monta a edição sem gravar: { edicao } com o conteúdo novo e o que muda, ou { erro }. */
 export const prepararEdicao = async ({ caminho, atual, novo }) => {
+    if (isDocumento(caminho)) return { erro: ERRO_DOCUMENTO };
     const { texto, erro } = await lerTexto(caminho, TAMANHO_MAXIMO_LEITURA).catch(() => ({ erro: 'Esse arquivo não existe.' }));
     if (erro) return { erro };
     const trechoAtual = adaptarQuebras(texto, atual);
@@ -133,7 +138,10 @@ export const prepararEdicao = async ({ caminho, atual, novo }) => {
 };
 
 /** Monta a criação de um arquivo novo, sem gravar. Nunca substitui um que já existe. */
+const ERRO_DOCUMENTO = 'PDF, Word e Excel eu só leio: gravar texto puro neles deixaria o arquivo corrompido. Crie em outro formato, como .md, .csv ou .html.';
+
 export const prepararCriacao = async ({ caminho, conteudo }) => {
+    if (isDocumento(caminho)) return { erro: ERRO_DOCUMENTO };
     const isExistente = await stat(caminho).then(() => true, () => false);
     if (isExistente) return { erro: 'Esse arquivo já existe. Para mudar o que tem nele, use editar_arquivo.' };
     return { edicao: { acao: 'criar', caminho, conteudo, original: null, inicio: 1, linhas: limitarNaTela(marcar('+', conteudo)) } };

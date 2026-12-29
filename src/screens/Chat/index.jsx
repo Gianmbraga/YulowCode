@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react';
 import CaixaDialogo from '../../components/CaixaDialogo';
+import AcoesTopo from '../../components/AcoesTopo';
 import BarraAjustes from '../../components/BarraAjustes';
 import CartaoAnotacao from '../../components/CartaoAnotacao';
 import FaixaEdicao from '../../components/FaixaEdicao';
 import HistoricoChat from '../../components/HistoricoChat';
+import JanelaInstrucoes from '../../components/JanelaInstrucoes';
 import JanelaProjeto from '../../components/JanelaProjeto';
 import ListaAlteracoes from '../../components/ListaAlteracoes';
 import ListaConversas from '../../components/ListaConversas';
@@ -16,6 +18,7 @@ import { useAjustes } from './useAjustes';
 import { useChat } from './useChat';
 import { useConversas } from './useConversas';
 import { useEdicaoAutomatica } from './useEdicaoAutomatica';
+import { useInstrucoes } from './useInstrucoes';
 import { useProjetos } from './useProjetos';
 import './style.css';
 
@@ -26,6 +29,7 @@ const Chat = () => {
     const projetos = useProjetos({ onTrocar: () => chat.hasConversa && chat.novaConversa() });
     const edicaoAutomatica = useEdicaoAutomatica();
     const ajustes = useAjustes();
+    const instrucoes = useInstrucoes();
     const chat = useChat({
         projetoId: projetos.ativoId,
         isEdicaoAutomatica: edicaoAutomatica.isLigada,
@@ -65,24 +69,15 @@ const Chat = () => {
                         onAbrirNotas={projetos.abrirAtivo}
                     />
                 </div>
-                <nav className="chat__acoes">
-                    <button
-                        type="button"
-                        className={`chat__chave ${edicaoAutomatica.isLigada ? 'chat__chave--ligada' : ''}`}
-                        onClick={edicaoAutomatica.alternar}
-                        aria-pressed={edicaoAutomatica.isLigada}
-                        title="Ligada, a Yulow cria e altera arquivos sem pedir confirmação, a não ser que tenha consultado a internet na resposta."
-                    >
-                        Editar sem perguntar
-                    </button>
-                    <button type="button" onClick={conversas.abrirLista}>Conversas</button>
-                    {chat.hasConversa && (
-                        <>
-                            <button type="button" onClick={() => setIsHistoricoAberto(true)}>Histórico</button>
-                            <button type="button" onClick={chat.novaConversa}>Nova conversa</button>
-                        </>
-                    )}
-                </nav>
+                <AcoesTopo
+                    isEdicaoAutomatica={edicaoAutomatica.isLigada}
+                    hasConversa={chat.hasConversa}
+                    onAlternarEdicao={edicaoAutomatica.alternar}
+                    onSobreVoce={instrucoes.abrir}
+                    onConversas={conversas.abrirLista}
+                    onHistorico={() => setIsHistoricoAberto(true)}
+                    onNovaConversa={chat.novaConversa}
+                />
             </header>
 
             <section className="chat__centro">
@@ -188,6 +183,9 @@ const Chat = () => {
                     onApagar={conversas.apagar}
                     onFechar={conversas.fecharLista}
                 />
+            )}
+            {instrucoes.isAberta && (
+                <JanelaInstrucoes texto={instrucoes.texto} erro={instrucoes.erro} isSalvando={instrucoes.isSalvando} onSalvar={instrucoes.salvar} onFechar={instrucoes.fechar} />
             )}
             {projetos.edicao && (
                 <JanelaProjeto

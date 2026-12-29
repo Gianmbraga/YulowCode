@@ -1,0 +1,32 @@
+.acoes-topo { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+
+.acoes-topo button {
+    padding: 9px 18px;
+    color: var(--cor-papel);
+    font: 700 0.92rem var(--fonte-texto);
+    background: var(--cor-tinta);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.acoes-topo button:hover { color: var(--cor-tinta); background: var(--cor-ouro); }
+
+/* A chave "Editar sem perguntar": a bolinha acende quando está ligada. */
+.acoes-topo__chave::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    vertical-align: 1px;
+    background: var(--cor-divisoria);
+    border-radius: 50%;
+}
+
+.acoes-topo .acoes-topo__chave--ligada { box-shadow: inset 0 0 0 1px var(--cor-ouro); }
+.acoes-topo__chave--ligada::before { background: var(--cor-ouro); box-shadow: 0 0 6px var(--cor-ouro); }
+
+@media (max-width: 600px) {
+    .acoes-topo button { padding: 8px 12px; }
+}

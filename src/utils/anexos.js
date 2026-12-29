@@ -2,6 +2,7 @@ const MB = 1024 * 1024;
 export const TAMANHO_MAXIMO_TEXTO = 200_000;
 const TAMANHO_MAXIMO_IMAGEM = 20 * MB;
 const TAMANHO_MAXIMO_PDF = 10 * MB;
+const TAMANHO_MAXIMO_DOCUMENTO = 20 * MB;
 // Soma do que vai num envio; o servidor aceita até 40 MB por mensagem.
 export const TAMANHO_MAXIMO_ENVIO = 25 * MB;
 const LINHAS_DE_TEXTO_GRANDE = 15;
@@ -37,6 +38,9 @@ export const isTextoGrande = (texto) => contarLinhas(texto) > LINHAS_DE_TEXTO_GR
 
 // Byte nulo não aparece em texto: é o sinal mais simples de arquivo binário.
 const isBinario = (conteudo) => conteudo.includes('\u0000');
+
+// Word e Excel são zip: viram texto no servidor antes de virar anexo.
+export const isDocumento = (arquivo) => /\.(docx|xlsx|xlsm)$/i.test(arquivo.name);
 
 const isPdf = (arquivo) => arquivo.type === 'application/pdf' || /\.pdf$/i.test(arquivo.name);
 
@@ -76,18 +80,29 @@ const lerPdf = async (arquivo) => {
     return { anexo: { tipo: 'pdf', nome: arquivo.name, mediaType: 'application/pdf', dados } };
 };
 
+// Ainda não é anexo: o hook manda ao servidor, que devolve o texto.
+const lerDocumento = async (arquivo) => {
+    if (arquivo.size > TAMANHO_MAXIMO_DOCUMENTO) return { erro: `"${arquivo.name}" passa de 20 MB.` };
+    const { dados } = separarDataUrl(await lerComoDataUrl(arquivo));
+    return { documento: { nome: arquivo.name, dados } };
+};
+
 const lerTexto = async (arquivo) => {
     if (arquivo.size > TAMANHO_MAXIMO_TEXTO) return { erro: `"${arquivo.name}" passa de 200 KB.` };
     const conteudo = await arquivo.text();
-    if (isBinario(conteudo)) return { erro: `"${arquivo.name}" não é texto, imagem nem PDF.` };
+    if (isBinario(conteudo)) return { erro: `"${arquivo.name}" não é texto, imagem, PDF, Word nem Excel.` };
     return { anexo: { tipo: 'texto', nome: arquivo.name, conteudo } };
 };
 
-/** Lê um arquivo do computador ou da área de transferência e devolve { anexo } ou { erro }. */
+/**
+ * Lê um arquivo do computador ou da área de transferência e devolve { anexo } ou { erro }.
+ * Word e Excel voltam como { documento }, que ainda precisa ser convertido em texto pelo servidor.
+ */
 export const lerArquivo = async (arquivo) => {
     try {
         if (TIPOS_DE_IMAGEM.includes(arquivo.type)) return await lerImagem(arquivo);
         if (isPdf(arquivo)) return await lerPdf(arquivo);
+        if (isDocumento(arquivo)) return await lerDocumento(arquivo);
         return await lerTexto(arquivo);
     } catch {
         return { erro: `Não consegui ler "${arquivo.name}".` };
