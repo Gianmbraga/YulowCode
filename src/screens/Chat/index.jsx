@@ -149,7 +149,7 @@ const Chat = () => {
                     onEsforco={ajustes.escolherEsforco}
                     onAviso={ajustes.alternarAviso}
                 />
-                <Sugestoes itens={sugestoes} onEscolher={chat.enviarSugestao} />
+                <Sugestoes itens={sugestoes} isCompactas={chat.hasConversa} onEscolher={chat.enviarSugestao} />
             </section>
 
             <Janelas

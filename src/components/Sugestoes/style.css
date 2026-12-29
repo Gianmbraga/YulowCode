@@ -25,3 +25,26 @@
 }
 
 .sugestoes button:hover { color: var(--cor-tinta); background: var(--cor-ouro); transform: translateY(-2px); }
+
+/* Na conversa: uma linha só, rolando para o lado se não couber. "safe" mantém a primeira visível quando passa da largura. */
+.sugestoes--compactas {
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    gap: 8px;
+    min-height: 0;
+    margin-top: 10px;
+    padding-bottom: 4px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.sugestoes--compactas li { flex: none; }
+
+.sugestoes--compactas button {
+    padding: 5px 13px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+    border-width: 1px;
+}
+
+.sugestoes--compactas button:hover { transform: none; }
