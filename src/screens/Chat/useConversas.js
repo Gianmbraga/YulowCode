@@ -1,14 +1,8 @@
 import { useState } from 'react';
 import { conversasAPI } from '../../services/ConversasAPI';
+import { baixarTexto } from '../../utils/baixar';
 import { filtrarPorTitulo } from '../../utils/conversas';
 import { getNomeDoArquivo, montarMarkdown } from '../../utils/exportarConversa';
-
-const baixarTexto = ({ nome, texto }) => {
-    const endereco = URL.createObjectURL(new Blob([texto], { type: 'text/markdown;charset=utf-8' }));
-    const link = Object.assign(document.createElement('a'), { href: endereco, download: nome });
-    link.click();
-    URL.revokeObjectURL(endereco);
-};
 
 /**
  * Lista de conversas salvas. Abrir, mover e apagar avisam a tela por onRetomar, onMoverAtual e onApagarAtual.
@@ -98,7 +92,7 @@ export const useConversas = ({ conversaAtualId, projetos, onRetomar, onMoverAtua
         const response = await conversasAPI.getConversa(id);
         if (!response.success) return setErro(response.message);
         const projeto = projetos.find(({ id: projetoId }) => projetoId === response.data.projetoId);
-        baixarTexto({ nome: getNomeDoArquivo(response.data.titulo), texto: montarMarkdown(response.data, projeto?.nome) });
+        baixarTexto({ nome: getNomeDoArquivo(response.data.titulo), texto: montarMarkdown(response.data, projeto?.nome), tipo: 'text/markdown' });
     };
 
     const apagar = async (id) => {

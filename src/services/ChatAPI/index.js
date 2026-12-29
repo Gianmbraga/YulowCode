@@ -2,7 +2,7 @@ import { prepararParaEnvio } from '../../utils/anexos';
 import { postStream } from '../BaseAPI';
 
 export const chatAPI = {
-    postMensagem: async ({ texto, anexos, conversaId, editarDesde = null, projetoId, isEdicaoAutomatica, modelo, esforco, signal, onConversa, onAtividade, onTexto, onAnotacao, onAprovacao, onEdicao, onResultado, onDecisao, onAcoes }) => {
+    postMensagem: async ({ texto, anexos, conversaId, editarDesde = null, projetoId, isEdicaoAutomatica, modelo, esforco, signal, onConversa, onAtividade, onTexto, onAnotacao, onAprovacao, onEdicao, onResultado, onDecisao, onAcoes, onInternet }) => {
         let erro = null;
 
         const onEvento = (evento) => {
@@ -15,6 +15,7 @@ export const chatAPI = {
             if (evento.tipo === 'resultado') onResultado(evento);
             if (evento.tipo === 'decisao') onDecisao(evento);
             if (evento.tipo === 'acoes') onAcoes(evento.acoes);
+            if (evento.tipo === 'internet') onInternet();
             if (evento.tipo === 'erro') erro = evento.mensagem;
         };
 

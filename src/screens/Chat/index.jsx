@@ -97,6 +97,7 @@ const Chat = () => {
                         atividade={chat.atividade}
                         isPensando={chat.humor === 'pensando'}
                         isFalando={chat.humor === 'falando'}
+                        isComInternet={chat.isComInternet}
                         onPular={chat.mostrarTudo}
                         onEditar={chat.isCarregando || chat.edicao ? undefined : () => chat.iniciarEdicao(chat.indiceUltimaPergunta)}
                         onGerarDeNovo={chat.isCarregando || chat.edicao ? undefined : chat.gerarDeNovo}

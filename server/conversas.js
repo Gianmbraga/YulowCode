@@ -44,7 +44,7 @@ export const listarConversas = async () => (await lerTodasConversas())
  * Acrescenta uma pergunta e a resposta, mesmo que a resposta tenha sido interrompida. O projeto só vale ao criar.
  * Com manterAte, a pergunta substitui a de mesmo índice e tudo o que vinha depois dela.
  */
-export const salvarTurno = async ({ id, sessionId, projetoId, pergunta, resposta, acoes = [], ponto = null, manterAte = null }) => {
+export const salvarTurno = async ({ id, sessionId, projetoId, pergunta, resposta, acoes = [], ponto = null, manterAte = null, isUsouInternet = false }) => {
     const agora = new Date().toISOString();
     const nova = { id, projetoId: projetoId ?? null, titulo: criarTitulo(pergunta), criadaEm: agora, mensagens: [] };
     // Os avisos de ações desfeitas já foram junto desta pergunta: saem da conversa.
@@ -53,7 +53,8 @@ export const salvarTurno = async ({ id, sessionId, projetoId, pergunta, resposta
     const isEdicao = manterAte !== null;
     const anteriores = isEdicao ? conversa.mensagens.slice(0, manterAte) : conversa.mensagens;
     const mensagens = [...anteriores, { autor: 'voce', ...pergunta }];
-    if (resposta || acoes.length) mensagens.push({ autor: 'claude', texto: resposta, ...(acoes.length && { acoes }), ...(ponto && { pontoDaSessao: ponto }) });
+    // isUsouInternet decide se os scripts da pré-visualização rodam sozinhos quando o histórico for aberto.
+    if (resposta || acoes.length) mensagens.push({ autor: 'claude', texto: resposta, isUsouInternet, ...(acoes.length && { acoes }), ...(ponto && { pontoDaSessao: ponto }) });
     // Um título dado à mão não é trocado ao editar a primeira pergunta.
     const isNovoTitulo = isEdicao && manterAte === 0 && !conversa.isTituloManual;
     const titulo = isNovoTitulo ? criarTitulo(pergunta) : conversa.titulo;

@@ -46,6 +46,7 @@ const postChat = async (req, res) => {
     let sessionId = envio.sessionId;
     let resposta = '';
     let ponto = null;
+    let isUsouInternet = false;
     try {
         for await (const evento of conversar({
             ...envio,
@@ -59,6 +60,7 @@ const postChat = async (req, res) => {
         })) {
             if (evento.tipo === 'sessao') sessionId = evento.sessionId;
             if (evento.tipo === 'ponto') ponto = evento.uuid;
+            if (evento.tipo === 'internet') isUsouInternet = true;
             if (evento.tipo === 'texto') resposta += evento.texto;
             if (evento.tipo !== 'sessao' && evento.tipo !== 'ponto') enviar(evento);
         }
@@ -74,7 +76,7 @@ const postChat = async (req, res) => {
     if (acoes.length) enviar({ tipo: 'acoes', acoes });
 
     // Sem sessão o Claude nem chegou a começar: não há o que retomar depois.
-    if (sessionId) await salvarPergunta({ id, sessionId, projetoId: projeto?.id, pergunta, resposta, acoes, ponto, manterAte }).catch(console.error);
+    if (sessionId) await salvarPergunta({ id, sessionId, projetoId: projeto?.id, pergunta, resposta, acoes, ponto, manterAte, isUsouInternet }).catch(console.error);
     res.end();
 };
 

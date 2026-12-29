@@ -35,6 +35,8 @@ export const useChat = ({ projetoId, isEdicaoAutomatica, modelo, esforco, isAvis
     const [isCarregando, setIsCarregando] = useState(false);
     const [atividade, setAtividade] = useState(null);
     const [envios, setEnvios] = useState(0);
+    // Se a resposta na caixa consultou a internet: os scripts da pré-visualização dela só rodam com o clique.
+    const [isComInternet, setIsComInternet] = useState(false);
     const abortRef = useRef(null);
     const anexos = useAnexos();
     const anotacao = useAnotacao();
@@ -75,6 +77,7 @@ export const useChat = ({ projetoId, isEdicaoAutomatica, modelo, esforco, isAvis
         anotacao.descartar();
         alteracoes.limpar();
         setResposta('');
+        setIsComInternet(false);
         setErro(null);
         setIsCarregando(true);
         setAtividade(null);
@@ -104,6 +107,7 @@ export const useChat = ({ projetoId, isEdicaoAutomatica, modelo, esforco, isAvis
             onResultado: (resultado) => { if (isAtual()) alteracoes.receberResultado(resultado); },
             onDecisao: (decisao) => { if (isAtual()) alteracoes.receberDecisao(decisao); },
             onAcoes: (lista) => { acoes = lista; },
+            onInternet: () => { if (isAtual()) setIsComInternet(true); },
             onAtividade: setAtividade,
             onTexto: (pedaco) => {
                 setAtividade(null);
@@ -147,6 +151,8 @@ export const useChat = ({ projetoId, isEdicaoAutomatica, modelo, esforco, isAvis
         setConversaId(id);
         setMensagens(salvas.map(paraExibicao));
         setResposta(ultima?.autor === 'claude' ? ultima.texto : '');
+        // Resposta salva antes de existir o registro conta como se tivesse consultado.
+        setIsComInternet(ultima?.isUsouInternet !== false);
         mostrarSemDigitar();
         setRascunho('');
         edicao.encerrar();
@@ -174,6 +180,7 @@ export const useChat = ({ projetoId, isEdicaoAutomatica, modelo, esforco, isAvis
         envios,
         pergunta: ultimaPergunta && resumirPergunta(ultimaPergunta),
         fala: textoVisivel,
+        isComInternet,
         sugestoes: isCarregando || isDigitando ? [] : sugestoes,
         humor: getHumor({ isCarregando, isFalando: isDigitando, hasErro: Boolean(erro), hasRascunho: Boolean(rascunho || anexos.anexos.length) }),
         hasConversa: mensagens.length > 0,

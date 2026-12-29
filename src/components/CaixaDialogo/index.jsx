@@ -2,8 +2,11 @@ import { useEffect, useRef } from 'react';
 import TextoMarkdown from '../TextoMarkdown';
 import './style.css';
 
-/** A fala da Yulow. Com onEditar e onGerarDeNovo, a pergunta ganha os botões de editar e de pedir outra resposta. */
-const CaixaDialogo = ({ pergunta, fala, erro, atividade, isPensando, isFalando, onPular, onEditar, onGerarDeNovo }) => {
+/**
+ * A fala da Yulow. Com onEditar e onGerarDeNovo, a pergunta ganha os botões de editar e de pedir outra resposta.
+ * isComInternet diz se a resposta consultou a internet, para a pré-visualização dos blocos de código.
+ */
+const CaixaDialogo = ({ pergunta, fala, erro, atividade, isPensando, isFalando, isComInternet, onPular, onEditar, onGerarDeNovo }) => {
     const textoRef = useRef(null);
 
     useEffect(() => {
@@ -19,7 +22,7 @@ const CaixaDialogo = ({ pergunta, fala, erro, atividade, isPensando, isFalando, 
                 {onGerarDeNovo && <button type="button" className="dialogo__botao" onClick={onGerarDeNovo} title="Pedir outra resposta para a mesma pergunta">Gerar de novo</button>}
             </div>
             <div className={`dialogo__texto ${isFalando ? 'dialogo__texto--falando' : ''}`} ref={textoRef} tabIndex={0}>
-                <TextoMarkdown>{fala}</TextoMarkdown>
+                <TextoMarkdown isComInternet={isComInternet}>{fala}</TextoMarkdown>
                 {(atividade || (isPensando && !fala)) && <p className="dialogo__pensando" role="status">{atividade ?? 'Pensando'}<i>.</i><i>.</i><i>.</i></p>}
                 {erro && <p className="dialogo__erro" role="alert">{erro}</p>}
             </div>

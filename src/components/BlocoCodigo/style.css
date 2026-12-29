@@ -12,6 +12,8 @@
     border-bottom: 1px solid var(--cor-divisoria);
 }
 
+.bloco-codigo__botoes { display: flex; flex: none; gap: 6px; }
+
 .bloco-codigo__topo button {
     flex: none;
     padding: 3px 12px;

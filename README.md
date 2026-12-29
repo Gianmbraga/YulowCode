@@ -42,6 +42,12 @@ Numa conversa nova, a Yulow consegue procurar nas outras conversas salvas, além
 
 O arquivo de cada conversa fica em `dados/conversas/`. O que o Claude lembra delas fica em `~/.claude/projects/`, numa pasta separada das sessões do Claude Code. Se essa memória for apagada, a conversa continua mesmo assim: o histórico salvo vai junto na mensagem seguinte.
 
+## Pré-visualização
+
+Blocos de código em `html`, `svg` e `mermaid` ganham o botão **Visualizar**, que abre o resultado numa janela grande: a página funcionando, a imagem ou o diagrama desenhado. Peça algo como "faz uma tela de login" ou "desenha o fluxo desse cadastro". A janela também tem **Recarregar** e **Baixar**.
+
+A página roda isolada: não enxerga o YulowCode nem as suas conversas, e não tem internet, então não carrega nada de fora (CDN, fontes, imagens) e não envia dados. Por isso a Yulow é orientada a entregar tudo num arquivo só. Os scripts da página rodam sozinhos, a não ser que a resposta tenha consultado a internet: aí aparecem desligados, com o botão **Ligar scripts**, pela mesma trava das alterações nos arquivos.
+
 ## Modelo e aviso
 
 Abaixo do campo de digitação ficam três ajustes, lembrados neste navegador:
@@ -136,7 +142,8 @@ src/
 │   │                   olhos e bocas (expressoes.jsx), reações (useHumor.js) e movimentos (style.css)
 │   ├── CaixaDialogo/   fala do Claude e o que ele está pesquisando
 │   ├── TextoMarkdown/  texto formatado do Claude
-│   ├── BlocoCodigo/    bloco de código com a linguagem e o botão de copiar
+│   ├── BlocoCodigo/    bloco de código com a linguagem, o botão de copiar e o Visualizar
+│   ├── JanelaPrevia/   página, imagem ou diagrama de uma resposta, num iframe isolado
 │   ├── PromptInput/    linha de digitação, com anexos
 │   ├── ChipAnexo/      um anexo esperando ser enviado
 │   ├── Sugestoes/      opções depois da resposta
@@ -152,7 +159,7 @@ src/
 │   └── ListaAlteracoes/ os cartões das ações da resposta atual
 ├── services/           comunicação com o servidor (ChatAPI, ConversasAPI, ProjetosAPI, AlteracoesAPI, ModelosAPI)
 ├── globals/styles/     cores e fontes (theme.css) e cores do realce de código (sintaxe.css)
-└── utils/              pincel dos desenhos (traco.js), anexos, datas, efeito de digitação, leitura das sugestões, tempo de ausência, avisos ao terminar (avisos.js) e exportar conversa em Markdown
+└── utils/              pincel dos desenhos (traco.js), anexos, datas, efeito de digitação, leitura das sugestões, tempo de ausência, avisos ao terminar (avisos.js), exportar conversa em Markdown, montar a pré-visualização isolada (previa.js) e desenhar diagramas (useDiagrama.js)
 ```
 
 ## Configuração opcional

@@ -8,13 +8,13 @@ import './style.css';
 const HistoricoChat = ({ mensagens, erro, isDesfazerBloqueado, onDesfazer, onEditar, onFechar }) => (
     <Janela titulo="Histórico" className="historico" onFechar={onFechar}>
         <ol>
-            {mensagens.map(({ autor, texto, anexos = [], acoes = [] }, indice) => (
+            {mensagens.map(({ autor, texto, anexos = [], acoes = [], isUsouInternet }, indice) => (
                 <li key={indice} className={`historico__${autor}`}>
                     <strong>{autor === 'voce' ? 'Você' : 'Yulow'}</strong>
                     {autor === 'voce' && !isDesfazerBloqueado && (
                         <button type="button" className="historico__editar" onClick={() => onEditar(indice)}>Editar</button>
                     )}
-                    {autor === 'voce' ? texto && <p>{texto}</p> : texto && <TextoMarkdown>{texto}</TextoMarkdown>}
+                    {autor === 'voce' ? texto && <p>{texto}</p> : texto && <TextoMarkdown isComInternet={isUsouInternet !== false}>{texto}</TextoMarkdown>}
                     {anexos.map((anexo, posicao) => <AnexoHistorico key={posicao} anexo={anexo} />)}
                     {acoes.map((acao) => (
                         <CartaoAlteracao key={acao.id} alteracao={acao} onDesfazer={() => onDesfazer(acao.id)} isDesfazerBloqueado={isDesfazerBloqueado} />

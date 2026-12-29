@@ -57,7 +57,7 @@ export const existeSessao = async (sessionId) => {
 };
 
 /**
- * Conversa com o Claude e devolve eventos { tipo: 'sessao' | 'ponto' | 'atividade' | 'texto' | 'anotacao' | 'fim' | 'erro' }.
+ * Conversa com o Claude e devolve eventos { tipo: 'sessao' | 'ponto' | 'atividade' | 'texto' | 'internet' | 'anotacao' | 'fim' | 'erro' }.
  * Pedidos de aprovação, o que foi feito sem perguntar e o resultado de comandos saem por onEvento.
  * Com um projeto, as notas dele vão junto e o Claude pode sugerir anotações novas.
  * Em arquivos vêm as imagens e os PDFs, já em base64. modelo e esforco já vêm conferidos por escolherModelo.
@@ -124,7 +124,11 @@ export async function* conversar({ prompt, arquivos = [], sessionId, resumeSessi
 
         if (mensagem.type === 'assistant') {
             for (const bloco of getBlocos(mensagem, 'tool_use')) {
-                if (FERRAMENTAS_DA_INTERNET.includes(bloco.name)) turno.isUsouInternet = true;
+                // A página precisa saber: os scripts da pré-visualização desta resposta só rodam com o clique.
+                if (FERRAMENTAS_DA_INTERNET.includes(bloco.name) && !turno.isUsouInternet) {
+                    turno.isUsouInternet = true;
+                    yield { tipo: 'internet' };
+                }
                 const atividade = descreverFerramenta(bloco);
                 if (atividade) yield { tipo: 'atividade', texto: atividade };
             }
