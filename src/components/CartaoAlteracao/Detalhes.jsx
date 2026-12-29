@@ -47,6 +47,13 @@ const Servidor = ({ resultado }) => {
 
 const DETALHES = {
     criar: ({ caminho, linhas }) => (<><Caminho>{caminho}</Caminho><Diferenca linhas={linhas} /></>),
+    documento: ({ caminho, formato, linhas }) => (
+        <>
+            <Caminho>{caminho}</Caminho>
+            <p className="alteracao__info">{formato} · prévia do conteúdo</p>
+            <Diferenca linhas={linhas} />
+        </>
+    ),
     editar: ({ caminho, linhas }) => (<><Caminho>{caminho}</Caminho><Diferenca linhas={linhas} /></>),
     apagar: ({ caminho, isPasta, itens }) => (
         <>

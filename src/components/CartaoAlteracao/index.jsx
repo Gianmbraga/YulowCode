@@ -3,22 +3,23 @@ import './style.css';
 
 const getNome = (caminho) => caminho.split(/[\\/]/).pop();
 
-const PEDIDOS = { criar: 'Yulow quer criar', editar: 'Yulow quer alterar', apagar: 'Yulow quer mandar para a Lixeira', mover: 'Yulow quer mover', comando: 'Yulow quer rodar', servidor: 'Yulow quer iniciar o servidor' };
-const FEITOS = { criar: 'Criado', editar: 'Alterado', apagar: 'Na Lixeira', mover: 'Movido', parar: 'Servidor parado' };
-const BOTOES = { criar: 'Aplicar', editar: 'Aplicar', apagar: 'Mandar para a Lixeira', mover: 'Mover', comando: 'Rodar', servidor: 'Iniciar' };
+const PEDIDOS = { documento: 'Yulow quer criar o documento', criar: 'Yulow quer criar', editar: 'Yulow quer alterar', apagar: 'Yulow quer mandar para a Lixeira', mover: 'Yulow quer mover', comando: 'Yulow quer rodar', servidor: 'Yulow quer iniciar o servidor' };
+const FEITOS = { documento: 'Documento criado', criar: 'Criado', editar: 'Alterado', apagar: 'Na Lixeira', mover: 'Movido', parar: 'Servidor parado' };
+const BOTOES = { documento: 'Criar', criar: 'Aplicar', editar: 'Aplicar', apagar: 'Mandar para a Lixeira', mover: 'Mover', comando: 'Rodar', servidor: 'Iniciar' };
 
-const getFeito = ({ acao, resultado }) => {
+const getFeito = ({ acao, resultado, isSubstituir }) => {
     if (acao === 'servidor') {
         if (!resultado) return 'Iniciando';
         return resultado.isFalhou || resultado.servidor?.estado === 'caiu' ? 'Não subiu' : 'Servidor iniciado';
     }
+    if (acao === 'documento' && isSubstituir) return 'Documento substituído';
     if (acao !== 'comando') return FEITOS[acao];
     if (!resultado) return 'Rodando';
     return resultado.codigo === 0 && !resultado.motivoDoFim ? 'Rodou' : 'Falhou';
 };
 
 const TITULOS = {
-    pendente: ({ acao }) => PEDIDOS[acao],
+    pendente: ({ acao, isSubstituir }) => (isSubstituir ? 'Yulow quer substituir o documento' : PEDIDOS[acao]),
     enviando: () => 'Enviando...',
     aplicada: (alteracao) => `${getFeito(alteracao)}${alteracao.isAutomatica ? ' sem perguntar' : ''}:`,
     recusada: () => 'Recusado:',
@@ -26,6 +27,7 @@ const TITULOS = {
 };
 
 const MOTIVOS = {
+    substituir: 'Esse arquivo já existe e será substituído. A formatação original (fontes, cores, logos) se perde, mas dá para desfazer depois.',
     internet: 'Ela consultou a internet nesta resposta, então confirme antes.',
     comando: 'Esse comando não está na lista dos que rodam sem perguntar.',
     build: 'Ela mudou um arquivo de configuração do build nesta resposta, então confirme antes de rodar.',
@@ -91,7 +93,7 @@ const CartaoAlteracao = ({ alteracao, onAplicar, onRecusar, onDesfazer, isDesfaz
             {isPendente && (
                 <div className="alteracao__acoes">
                     <button type="button" className={`alteracao__aplicar ${acao === 'apagar' ? 'alteracao__aplicar--perigo' : ''}`} onClick={onAplicar} disabled={estado === 'enviando'}>
-                        {BOTOES[acao]}
+                        {alteracao.isSubstituir ? 'Substituir' : BOTOES[acao]}
                     </button>
                     <button type="button" onClick={onRecusar} disabled={estado === 'enviando'}>Recusar</button>
                 </div>

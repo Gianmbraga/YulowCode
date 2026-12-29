@@ -5,6 +5,7 @@ import { procurarPorNome } from './buscaPorNome.js';
 import { buscarTexto, gravarEdicao, lerArquivo, listarPasta, prepararCriacao, prepararEdicao } from './arquivosLocais.js';
 import { validarEscrita, validarLeitura } from './caminhos.js';
 import { guardarCopia } from './desfazer.js';
+import { criarFerramentaDeDocumento } from './ferramentaDocumento.js';
 import { lerImagem, mandarParaLixeira, mover, prepararApagar, prepararMover } from './operacoesArquivos.js';
 
 const responder = (texto) => ({ content: [{ type: 'text', text: texto }] });
@@ -154,7 +155,7 @@ const criarEscrita = (decidir) => [
  */
 export const criarServidorDeArquivos = ({ decidir, executar, servidores }) => createSdkMcpServer({
     name: 'arquivos',
-    tools: [...criarLeitura(), ...criarEscrita(decidir), executar, ...servidores],
+    tools: [...criarLeitura(), ...criarEscrita(decidir), criarFerramentaDeDocumento(decidir), executar, ...servidores],
 });
 
 const getNome = (caminho) => path.basename(String(caminho ?? ''));
@@ -165,6 +166,7 @@ export const DESCRICOES_DE_ARQUIVOS = {
     mcp__arquivos__buscar_nos_arquivos: ({ texto, pasta }) => `Procurando "${texto}" em ${getNome(pasta)}`,
     mcp__arquivos__criar_arquivo: ({ caminho }) => `Preparando ${getNome(caminho)}`,
     mcp__arquivos__editar_arquivo: ({ caminho }) => `Preparando uma alteração em ${getNome(caminho)}`,
+    mcp__arquivos__criar_documento: ({ caminho }) => `Montando o documento ${getNome(caminho)}`,
     mcp__arquivos__procurar_arquivos: ({ nome, pasta }) => `Procurando "${nome}" pelo nome em ${getNome(pasta) || pasta}`,
     mcp__arquivos__ver_imagem: ({ caminho }) => `Olhando a imagem ${getNome(caminho)}`,
     mcp__arquivos__apagar: ({ caminho }) => `Pedindo para apagar ${getNome(caminho)}`,
@@ -174,6 +176,7 @@ export const DESCRICOES_DE_ARQUIVOS = {
     mcp__arquivos__ler_log_servidor: () => 'Lendo o log do servidor',
     mcp__arquivos__parar_servidor: () => 'Parando o servidor',
     mcp__arquivos__conferir_endereco: ({ caminho }) => `Conferindo a página ${caminho ?? '/'}`,
+    mcp__arquivos__ver_pagina: ({ caminho }) => `Abrindo a página ${caminho ?? '/'} no navegador`,
 };
 
 export const FERRAMENTAS_DE_ARQUIVOS = Object.keys(DESCRICOES_DE_ARQUIVOS);

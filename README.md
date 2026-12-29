@@ -77,7 +77,9 @@ Imagens e PDFs ficam guardados em `dados/anexos/` e aparecem no Histórico. Ao a
 
 A Yulow lê qualquer arquivo de texto ou código do computador, lista pastas e procura texto dentro delas. Basta citar o caminho completo: "vai em `C:\Projetos\app\src\index.js` e pega a função X".
 
-Ela também abre imagens das pastas (PNG, JPG, GIF e WebP), como um print salvo, e lê PDF, Word (`.docx`) e Excel (`.xlsx`): "lê a planilha `C:\Relatorios\custos.xlsx` e me diz o total de janeiro". Esses documentos chegam para ela como texto, o PDF por página e o Excel por aba. Ela só lê esses formatos, sem criar nem editar; para entregar uma tabela, gera um `.csv`, que abre no Excel. Formatos antigos (`.doc`, `.xls`) precisam ser salvos no novo antes, e um PDF escaneado, sem texto, deve ir pelo clipe, que manda as páginas como imagem.
+Ela também abre imagens das pastas (PNG, JPG, GIF e WebP), como um print salvo, e lê PDF, Word (`.docx`) e Excel (`.xlsx`): "lê a planilha `C:\Relatorios\custos.xlsx` e me diz o total de janeiro". Esses documentos chegam para ela como texto, o PDF por página e o Excel por aba. Formatos antigos (`.doc`, `.xls`) precisam ser salvos no novo antes, e um PDF escaneado, sem texto, deve ir pelo clipe, que manda as páginas como imagem.
+
+Ela também **cria** documentos Word (`.docx`), PDF e Excel (`.xlsx`): "faz um relatório em Word com essa tabela" ou "monta uma planilha com os custos por mês". Word e PDF saem de Markdown (títulos, listas, tabelas, negrito, código); o Excel sai aba por aba, com a primeira linha como cabeçalho, em negrito e fixa no topo. Criar segue a regra das outras criações, com o cartão mostrando uma prévia do conteúdo e o botão Desfazer. **Substituir um documento que já existe sempre pede confirmação**, mesmo com a chave ligada, porque a formatação original (fontes, cores, logos) se perde; o Desfazer volta a versão anterior. Ela não edita um trecho de um documento: lê, gera de novo e substitui.
 
 Quando você pede, ela cria, altera, move e renomeia arquivos, manda para a Lixeira e roda comandos como `npm run build`, `npm test`, `dotnet build` e `git status`. Antes de cada ação aparece um cartão com o que vai acontecer: a diferença do arquivo, os caminhos ou o comando e a pasta. Um comando aprovado mostra a saída no mesmo cartão quando termina.
 
@@ -97,7 +99,9 @@ Os comandos rodam com a versão do Node do projeto: a do `.nvmrc`, a do campo `e
 
 ## Servidores de desenvolvimento
 
-A Yulow sobe o app em segundo plano: "roda o `npm run dev` do projeto X e vê se sobe sem erro". Ela lê o log para saber se compilou, confere se a página responde (só o código, como 200 ou 500, sem ler o conteúdo) e, depois de alterar um arquivo, olha as linhas novas do log para ver se recompilou ou quebrou. Ela vê o log, não a página: erros que só aparecem no navegador ficam com você.
+A Yulow sobe o app em segundo plano: "roda o `npm run dev` do projeto X e vê se sobe sem erro". Ela lê o log para saber se compilou, confere se a página responde (só o código, como 200 ou 500) e, depois de alterar um arquivo, olha as linhas novas do log para ver se recompilou ou quebrou.
+
+Ela também abre a página no Edge, sem janela, e recebe um print da tela com os erros de JavaScript, os erros e avisos do console e os pedidos que falharam: "abre a tela de cadastro e vê se ficou certa". Só vê, sem clicar nem digitar. A página só alcança o próprio computador: pedidos para a internet, como fontes do Google ou CDNs, são bloqueados e aparecem numa lista à parte, então a tela pode ficar sem uma fonte de fora.
 
 O servidor continua rodando depois da resposta, para você usar o app, e aparece o botão **Servidores** no topo, com o endereço, o log ao vivo e o botão **Parar**. Todos param quando o YulowCode fecha. Podem rodar até 3 ao mesmo tempo, um por pasta: pedir de novo na mesma pasta usa o que já está no ar.
 
@@ -140,9 +144,15 @@ server/                 servidor local
 ├── ferramentaComando.js    rodar um comando na pasta de um projeto
 ├── ferramentaServidor.js   subir, ler o log, conferir o endereço e parar servidores de desenvolvimento
 ├── servidoresDev.js    os servidores rodando em segundo plano, com o log; param quando o YulowCode fecha
+├── ferramentaNavegador.js  ver_pagina: print e erros de uma página de um servidor dela
+├── navegador.js        abre a página no Edge sem janela, bloqueando a internet
 ├── buscaPorNome.js     achar arquivos e pastas pelo nome, como o "procurar" do Explorer
 ├── arquivosLocais.js   ler, procurar e preparar edições, sem gravar nada antes da decisão
 ├── documentos.js       o texto de PDF, Word (.docx) e Excel (.xlsx), para a ler_arquivo e para os anexos
+├── criarDocumento.js   criar_documento: prepara o pedido e monta a planilha Excel
+├── wordDeMarkdown.js   Word (.docx) a partir de Markdown
+├── pdfDeMarkdown.js    PDF a partir de Markdown, impresso pelo Edge sem script e sem rede
+├── ferramentaDocumento.js  a ferramenta criar_documento, com aprovação e Desfazer
 ├── operacoesArquivos.js  Lixeira, mover e ler imagens
 ├── comandos.js         quais comandos rodam, quais são seguros, e rodar com limite de tempo
 ├── versaoNode.js       a versão do Node de cada projeto, pelo nvm

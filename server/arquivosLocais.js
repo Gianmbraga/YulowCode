@@ -138,7 +138,7 @@ export const prepararEdicao = async ({ caminho, atual, novo }) => {
 };
 
 /** Monta a criação de um arquivo novo, sem gravar. Nunca substitui um que já existe. */
-const ERRO_DOCUMENTO = 'PDF, Word e Excel eu só leio: gravar texto puro neles deixaria o arquivo corrompido. Crie em outro formato, como .md, .csv ou .html.';
+const ERRO_DOCUMENTO = 'Gravar texto puro em PDF, Word ou Excel deixaria o arquivo corrompido. Use criar_documento (com substituir: true para trocar um que já existe).';
 
 export const prepararCriacao = async ({ caminho, conteudo }) => {
     if (isDocumento(caminho)) return { erro: ERRO_DOCUMENTO };

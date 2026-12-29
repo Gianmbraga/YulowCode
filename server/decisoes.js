@@ -16,8 +16,10 @@ const isArquivoDeBuild = (caminho) => Boolean(caminho) && ARQUIVOS_DE_BUILD.some
  * segue direto com a chave ligada e sem internet na resposta, porque uma página lida poderia ter pedido.
  * Comando, além disso, só se for da lista segura e se nenhum arquivo de build mudou sem perguntar.
  */
-const getMotivo = ({ acao, isSeguro }, { isEdicaoAutomatica, turno }) => {
+const getMotivo = ({ acao, isSeguro, isSubstituir }, { isEdicaoAutomatica, turno }) => {
     if (acao === 'apagar') return 'apagar';
+    // Substituir um documento perde a formatação original: sempre pergunta, como apagar.
+    if (acao === 'documento' && isSubstituir) return 'substituir';
     if (!isEdicaoAutomatica) return 'manual';
     if (turno.isUsouInternet) return 'internet';
     // Servidor roda o script do projeto como um comando: mesmas regras.
@@ -32,7 +34,7 @@ const getMotivo = ({ acao, isSeguro }, { isEdicaoAutomatica, turno }) => {
  * o id é o mesmo que a tela usa para mostrar o resultado depois.
  */
 export const criarDecisao = ({ isEdicaoAutomatica, turno, onEvento, signal }) => async (operacao, { isSeguro = false } = {}) => {
-    const motivo = getMotivo({ acao: operacao.acao, isSeguro }, { isEdicaoAutomatica, turno });
+    const motivo = getMotivo({ acao: operacao.acao, isSeguro, isSubstituir: operacao.isSubstituir }, { isEdicaoAutomatica, turno });
 
     if (!motivo) {
         const id = randomUUID();

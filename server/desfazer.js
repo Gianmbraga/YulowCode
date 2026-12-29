@@ -11,6 +11,8 @@ const PASTA = fileURLToPath(new URL('../dados/desfazer', import.meta.url));
 const DIAS_GUARDADOS = 30;
 
 const getArquivo = (id) => path.join(PASTA, `${id}.json`);
+// Documentos (Word, Excel, PDF) são binários: o conteúdo de antes fica num arquivo à parte.
+const getBinario = (id) => path.join(PASTA, `${id}.bin`);
 const getHash = (texto) => createHash('sha256').update(texto).digest('hex');
 const existe = (caminho) => stat(caminho).then(() => true, () => false);
 const lerTexto = (caminho) => readFile(caminho, 'utf8').catch(() => null);
@@ -23,6 +25,21 @@ export const guardarCopia = ({ id, acao, caminho, destino = null, antes = null, 
     getArquivo(id),
     JSON.stringify({ acao, caminho, destino, antes, hashDepois: depois === null ? null : getHash(depois), criadaEm: new Date().toISOString() }),
 );
+
+/** Como guardarCopia, para um documento: antes é o conteúdo anterior em bytes, ou null se o arquivo era novo. */
+export const guardarCopiaDeDocumento = async ({ id, caminho, antes, depois }) => {
+    if (antes) await gravarComSeguranca(getBinario(id), antes);
+    await gravarComSeguranca(getArquivo(id), JSON.stringify({
+        acao: 'documento', caminho, hasAntes: Boolean(antes), hashDepois: getHash(depois), criadaEm: new Date().toISOString(),
+    }));
+};
+
+const conferirDocumentoSemMudanca = async ({ caminho, hashDepois }) => {
+    const atual = await readFile(caminho).catch(() => null);
+    if (atual === null) return 'O arquivo não existe mais.';
+    if (getHash(atual) !== hashDepois) return 'O arquivo mudou depois dessa alteração.';
+    return null;
+};
 
 // Se o arquivo mudou depois da ação, voltar o conteúdo antigo apagaria o que veio depois.
 const conferirSemMudanca = async ({ caminho, hashDepois }) => {
@@ -46,6 +63,19 @@ const DESFAZER = {
         await mandarParaLixeira(copia.caminho);
         return null;
     },
+    // Substituído: volta o conteúdo de antes. Criado do zero: vai para a Lixeira.
+    documento: async (copia, id) => {
+        const erro = await conferirDocumentoSemMudanca(copia);
+        if (erro) return erro;
+        if (!copia.hasAntes) {
+            await mandarParaLixeira(copia.caminho);
+            return null;
+        }
+        const antes = await readFile(getBinario(id)).catch(() => null);
+        if (!antes) return 'A cópia de antes não existe mais.';
+        await gravarComSeguranca(copia.caminho, antes);
+        return null;
+    },
     mover: async ({ caminho, destino }) => {
         if (!(await existe(destino))) return 'O arquivo não está mais no destino.';
         if (await existe(caminho)) return 'Já existe algo no lugar de onde ele saiu.';
@@ -57,6 +87,7 @@ const DESFAZER = {
 const DESCRICOES = {
     editar: ({ caminho }) => `a alteração em ${caminho}`,
     criar: ({ caminho }) => `a criação de ${caminho}`,
+    documento: ({ caminho, hasAntes }) => (hasAntes ? `a substituição de ${caminho}` : `a criação de ${caminho}`),
     mover: ({ caminho, destino }) => `a mudança de ${caminho} para ${destino}`,
 };
 
@@ -80,9 +111,10 @@ export const desfazer = async (id) => {
     const erroDeCaminho = await validarCaminhos(copia);
     if (erroDeCaminho) return { erro: erroDeCaminho };
 
-    const erro = await DESFAZER[copia.acao](copia);
+    const erro = await DESFAZER[copia.acao](copia, id);
     if (erro) return { erro };
     await rm(getArquivo(id), { force: true });
+    await rm(getBinario(id), { force: true });
     return { descricao: DESCRICOES[copia.acao](copia) };
 };
 

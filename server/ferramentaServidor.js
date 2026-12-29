@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { tool } from '@anthropic-ai/claude-agent-sdk';
 import { z } from 'zod';
 import { avaliarServidor } from './comandos.js';
+import { criarFerramentaDeNavegador } from './ferramentaNavegador.js';
 import { validarPasta } from './ferramentaComando.js';
 import { descrever, esperarSubir, getServidor, iniciarServidor, lerLog, listarServidores, pararServidor } from './servidoresDev.js';
 import { escolherNode } from './versaoNode.js';
@@ -134,10 +135,11 @@ const conferir = ({ signal }) => tool(
     },
 );
 
-/** As ferramentas de servidores de desenvolvimento. decidir pergunta ao usuário antes de subir, como nos comandos. */
+/** As ferramentas de servidores de desenvolvimento, com o print da página no navegador. decidir pergunta ao usuário antes de subir, como nos comandos. */
 export const criarFerramentasDeServidor = ({ decidir, onEvento, ambiente, signal }) => [
     iniciar({ decidir, onEvento, ambiente, signal }),
     lerLogDoServidor(),
     parar({ onEvento }),
     conferir({ signal }),
+    criarFerramentaDeNavegador({ signal }),
 ];

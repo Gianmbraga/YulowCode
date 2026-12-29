@@ -31,6 +31,7 @@ const descreverResultado = (resultado) => {
 
 const RESUMOS = {
     criar: ({ caminho }) => `criou ${caminho}`,
+    documento: ({ caminho, formato, isSubstituir }) => `${isSubstituir ? 'substituiu' : 'criou'} o ${formato} ${caminho}`,
     editar: ({ caminho, inicio }) => `alterou ${caminho} a partir da linha ${inicio}`,
     apagar: ({ caminho }) => `mandou para a Lixeira ${caminho}`,
     mover: ({ caminho, destino }) => `moveu ${caminho} para ${destino}`,

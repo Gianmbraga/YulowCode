@@ -18,6 +18,7 @@ const formatarAnexo = ({ tipo, nome, conteudo }) => {
 // O verbo feito e o pedido, para uma ação recusada não parecer que aconteceu.
 const VERBOS = {
     criar: ['Criou', 'Pediu para criar'],
+    documento: ['Criou o documento', 'Pediu para criar o documento'],
     editar: ['Alterou', 'Pediu para alterar'],
     apagar: ['Mandou para a Lixeira', 'Pediu para mandar para a Lixeira'],
     mover: ['Moveu', 'Pediu para mover'],
