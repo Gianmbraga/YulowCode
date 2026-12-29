@@ -1,6 +1,6 @@
 @echo off
 setlocal enabledelayedexpansion
-title YulowCode - feche esta janela para sair do jogo
+title YulowCode - feche esta janela para sair do helper
 cd /d "%~dp0"
 
 rem Se ja estiver aberto, so mostra a pagina de novo.

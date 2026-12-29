@@ -189,7 +189,8 @@
  * e para frente no mergulho, cabelo subindo na queda e o quepe saindo da cabeça e voltando.
  */
 /* Sem cliques no pulo: ela pode passar por cima do campo de digitação. */
-.personagem--pulando { pointer-events: none; transform-origin: 50% 75%; animation: cambalhota var(--duracao-pulo) linear both; }
+/* O giro é em volta do centro da bolinha chibi, que fica a 56% da altura do desenho. */
+.personagem--pulando { pointer-events: none; transform-origin: 50% 56%; animation: cambalhota var(--duracao-pulo) linear both; }
 .personagem--pulando .personagem__cabeca { animation: cabeca-no-pulo var(--duracao-pulo) ease-in-out both; }
 .personagem--pulando .personagem__cabelo { animation: cabelo-no-pulo var(--duracao-pulo) ease-in-out both; }
 .personagem--pulando .personagem__cabelo--direita { animation-name: cabelo-direito-no-pulo; }
@@ -308,4 +309,65 @@
     0%, 76% { transform: none; }
     88% { transform: translate(26px, -48px) rotate(-14deg); }
     100% { transform: translate(10px, -20px); }
+}
+
+/* A estrela fica na frente do quepe: some enquanto ela está de costas, junto com as costas aparecendo. */
+.personagem--pulando .personagem__estrela-quepe { animation: de-frente var(--duracao-pulo) step-end both; }
+
+@keyframes de-frente {
+    0% { opacity: 1; }
+    20.5% { opacity: 0; }
+    37.5%, 100% { opacity: 1; }
+}
+
+/*
+ * O pulo inteiro é da bolinha chibi: ao decolar, o corpo some numa fumacinha e ela vira uma bola com o quepe
+ * na cabeça. Dá a cambalhota assim, o quepe escapa, e ela cai girando. Só o quepe do corpo normal continua
+ * visível. Já atrás da borda, outra fumacinha e ela volta ao normal para pegar o quepe.
+ */
+.personagem--pulando .personagem__fora-da-bola { animation: fora-da-bola var(--duracao-pulo) step-end both; }
+.personagem--pulando .personagem__quepe { visibility: visible; }
+.personagem__bolinha { visibility: hidden; animation: so-na-bola var(--duracao-pulo) step-end both; }
+.personagem__bolinha-giro { transform-origin: 300px 330px; animation: bolinha-girando var(--duracao-pulo) linear both; }
+.personagem__linhas-de-queda { animation: linhas-de-queda var(--duracao-pulo) linear both; }
+.personagem__puf { opacity: 0; transform-origin: 300px 330px; animation: puf var(--duracao-pulo) ease-out both; }
+
+@keyframes fora-da-bola {
+    0% { visibility: visible; }
+    3% { visibility: hidden; }
+    61%, 100% { visibility: visible; }
+}
+
+@keyframes so-na-bola {
+    0% { visibility: hidden; }
+    3% { visibility: visible; }
+    61%, 100% { visibility: hidden; }
+}
+
+/*
+ * Estoura de pequena para um pouco maior que o normal, se encolhe tomando impulso e estica na decolagem.
+ * A cambalhota é do corpo todo (cambalhota, acima); depois dela a bola gira sozinha uma volta e meia até afundar.
+ */
+@keyframes bolinha-girando {
+    0%, 3% { transform: scale(0.5); }
+    6% { transform: scale(1.15); }
+    8% { transform: scale(1.1, 0.88); }
+    13% { transform: scale(0.92, 1.1); }
+    18%, 46% { transform: none; }
+    61%, 100% { transform: rotate(calc(var(--sentido-pulo, 1) * 540deg)); }
+}
+
+@keyframes linhas-de-queda {
+    0%, 48% { opacity: 0; transform: translateY(20px); }
+    51%, 56% { opacity: 0.75; transform: none; }
+    60%, 100% { opacity: 0; transform: translateY(-20px); }
+}
+
+@keyframes puf {
+    0% { opacity: 0; transform: scale(0.4); }
+    2% { opacity: 1; transform: scale(0.8); }
+    8% { opacity: 0; transform: scale(1.3); }
+    59% { opacity: 0; transform: scale(0.4); }
+    61% { opacity: 1; transform: scale(0.8); }
+    66%, 100% { opacity: 0; transform: scale(1.3); }
 }

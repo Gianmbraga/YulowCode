@@ -63,7 +63,8 @@ export const Quepe = () => (
 
         <path fill="#1f1826" stroke={CONTORNO} strokeWidth="1.5" d={ABA} />
         <path fill="#a596b0" opacity="0.6" d={getTraco([[216, 184], [268, 161], [340, 157], [392, 172]], 9, 'linha')} />
-        <Estrela x={302} y={144} raio={20} cor="#c99a42" luz="#f4dc9c" />
+        {/* Na frente do quepe: some quando ela fica de costas na cambalhota. A flor fica de lado e continua. */}
+        <g className="personagem__estrela-quepe"><Estrela x={302} y={144} raio={20} cor="#c99a42" luz="#f4dc9c" /></g>
         <Flor />
     </g>
 );

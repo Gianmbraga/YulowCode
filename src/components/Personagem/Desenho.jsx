@@ -1,4 +1,5 @@
 import { CabeloDeCostas, CabeloSolto, Franja, MechasLaterais, Nuca, SOMBRA_FRANJA, Topo } from './cabelo';
+import { Bolinha } from './chibi';
 import { getExpressao } from './expressoes';
 import { BracosNoAr, CorpoNoAr } from './pernas';
 import { Quepe } from './quepe';
@@ -83,8 +84,8 @@ const Desenho = ({ humor, isNoAr }) => {
         <svg viewBox="-30 40 660 520" aria-hidden="true">
             <Cores />
             <g strokeLinejoin="round" strokeLinecap="round">
-                {isNoAr && <CorpoNoAr />}
-                <g clipPath="url(#borda)">
+                {isNoAr && <g className="personagem__fora-da-bola"><CorpoNoAr /></g>}
+                <g clipPath="url(#borda)" className="personagem__fora-da-bola">
                     <g className="personagem__corpo">
                         <g className="personagem__cabeca"><CabeloSolto lado="esquerda" /><CabeloSolto lado="direita" /><Nuca /></g>
                         <Tronco />
@@ -100,7 +101,8 @@ const Desenho = ({ humor, isNoAr }) => {
                         </g>
                     </g>
                 </g>
-                {getBracos({ humor, isNoAr })}
+                <g className="personagem__fora-da-bola">{getBracos({ humor, isNoAr })}</g>
+                {isNoAr && <Bolinha />}
             </g>
             {extra}
         </svg>

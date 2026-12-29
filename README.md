@@ -160,7 +160,7 @@ server/                 servidor local
 src/
 ├── screens/Chat/       tela (index.jsx), lógica (useChat, useAnexos, useAnotacao, useConversas, useProjetos, useAjustes, useEdicaoPergunta, useInstrucoes, useServidores), janelas (Janelas.jsx) e layout (style.css)
 ├── components/
-│   ├── Personagem/     a personagem: desenho (Desenho.jsx), cabelo, quepe e roupa,
+│   ├── Personagem/     a personagem: desenho (Desenho.jsx), cabelo, quepe, roupa, bolinha do mergulho (chibi.jsx),
 │   │                   olhos e bocas (expressoes.jsx), reações (useHumor.js) e movimentos (style.css)
 │   ├── CaixaDialogo/   fala do Claude e o que ele está pesquisando
 │   ├── TextoMarkdown/  texto formatado do Claude
