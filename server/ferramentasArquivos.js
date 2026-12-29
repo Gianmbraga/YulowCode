@@ -1,8 +1,10 @@
 import path from 'node:path';
 import { createSdkMcpServer, tool } from '@anthropic-ai/claude-agent-sdk';
 import { z } from 'zod';
+import { procurarPorNome } from './buscaPorNome.js';
 import { buscarTexto, gravarEdicao, lerArquivo, listarPasta, prepararCriacao, prepararEdicao } from './arquivosLocais.js';
 import { validarEscrita, validarLeitura } from './caminhos.js';
+import { guardarCopia } from './desfazer.js';
 import { lerImagem, mandarParaLixeira, mover, prepararApagar, prepararMover } from './operacoesArquivos.js';
 
 const responder = (texto) => ({ content: [{ type: 'text', text: texto }] });
@@ -64,6 +66,17 @@ const criarLeitura = () => [
         SO_LEITURA,
     ),
     tool(
+        'procurar_arquivos',
+        'Acha arquivos e pastas pelo nome dentro de uma pasta e das subpastas, como o "procurar" do Explorer. Sem * ou ?, acha nomes que contêm o texto (CadastroEstagioMudas); com eles, segue o padrão (*.csproj, Cadastro*). Pastas terminam com \\. Ignora node_modules, .git, dist e pastas do Windows.',
+        {
+            pasta: CAMINHO,
+            nome: z.string().min(1).describe('Parte do nome ou padrão, por exemplo CadastroEstagioMudas ou *.csproj'),
+            tipo: z.enum(['arquivo', 'pasta', 'ambos']).optional(),
+        },
+        comValidacao(validarLeitura, procurarPorNome),
+        SO_LEITURA,
+    ),
+    tool(
         'ver_imagem',
         'Abre uma imagem do computador do usuário (PNG, JPG, GIF ou WebP, até 3,7 MB) para você ver, como um print ou um layout.',
         { caminho: CAMINHO },
@@ -75,11 +88,13 @@ const criarLeitura = () => [
 const RECUSADO = 'O usuário recusou. Nada foi feito. Pergunte o que ele prefere.';
 
 // Só grava se decidir disser que sim: pelo clique do usuário, ou sozinho quando ele ligou a chave.
+// Antes de gravar, guarda o conteúdo antigo para o botão Desfazer do cartão.
 const aplicar = (decidir) => async ({ edicao, erro }) => {
     if (erro) return erro;
-    const { conteudo, ...resumo } = edicao;
-    const { isAprovada } = await decidir(resumo);
+    const { conteudo, original, ...resumo } = edicao;
+    const { id, isAprovada } = await decidir({ ...resumo, isDesfazivel: true });
     if (!isAprovada) return RECUSADO;
+    await guardarCopia({ id, acao: edicao.acao, caminho: edicao.caminho, antes: original, depois: conteudo });
     await gravarEdicao(edicao);
     return `Pronto: ${edicao.acao === 'criar' ? 'arquivo criado' : 'arquivo alterado'} em ${edicao.caminho}.`;
 };
@@ -99,9 +114,10 @@ const moverPara = (decidir) => async ({ caminho, destino: entrada }) => {
     if (destino.erro) return `Destino: ${destino.erro}`;
     const { operacao, erro } = await prepararMover({ origem: caminho, destino: destino.caminho });
     if (erro) return erro;
-    const { isAprovada } = await decidir(operacao);
+    const { id, isAprovada } = await decidir({ ...operacao, isDesfazivel: true });
     if (!isAprovada) return RECUSADO;
     await mover(operacao);
+    await guardarCopia({ id, acao: 'mover', caminho: operacao.caminho, destino: operacao.destino });
     return `Pronto: movido para ${operacao.destino}.`;
 };
 
@@ -149,6 +165,7 @@ export const DESCRICOES_DE_ARQUIVOS = {
     mcp__arquivos__buscar_nos_arquivos: ({ texto, pasta }) => `Procurando "${texto}" em ${getNome(pasta)}`,
     mcp__arquivos__criar_arquivo: ({ caminho }) => `Preparando ${getNome(caminho)}`,
     mcp__arquivos__editar_arquivo: ({ caminho }) => `Preparando uma alteração em ${getNome(caminho)}`,
+    mcp__arquivos__procurar_arquivos: ({ nome, pasta }) => `Procurando "${nome}" pelo nome em ${getNome(pasta) || pasta}`,
     mcp__arquivos__ver_imagem: ({ caminho }) => `Olhando a imagem ${getNome(caminho)}`,
     mcp__arquivos__apagar: ({ caminho }) => `Pedindo para apagar ${getNome(caminho)}`,
     mcp__arquivos__mover: ({ caminho }) => `Preparando para mover ${getNome(caminho)}`,

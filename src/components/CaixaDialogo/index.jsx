@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import TextoMarkdown from '../TextoMarkdown';
 import './style.css';
 
-const CaixaDialogo = ({ pergunta, fala, erro, atividade, isPensando, isFalando, onPular }) => {
+/** A fala da Yulow. Com onEditar e onGerarDeNovo, a pergunta ganha os botões de editar e de pedir outra resposta. */
+const CaixaDialogo = ({ pergunta, fala, erro, atividade, isPensando, isFalando, onPular, onEditar, onGerarDeNovo }) => {
     const textoRef = useRef(null);
 
     useEffect(() => {
@@ -12,7 +13,11 @@ const CaixaDialogo = ({ pergunta, fala, erro, atividade, isPensando, isFalando, 
     return (
         <article className="dialogo">
             <h2 className="dialogo__nome">Yulow</h2>
-            <p className="dialogo__pergunta" title={pergunta}>{pergunta}</p>
+            <div className="dialogo__topo">
+                <p className="dialogo__pergunta" title={pergunta}>{pergunta}</p>
+                {onEditar && <button type="button" className="dialogo__botao" onClick={onEditar} title="Editar esta pergunta">Editar</button>}
+                {onGerarDeNovo && <button type="button" className="dialogo__botao" onClick={onGerarDeNovo} title="Pedir outra resposta para a mesma pergunta">Gerar de novo</button>}
+            </div>
             <div className={`dialogo__texto ${isFalando ? 'dialogo__texto--falando' : ''}`} ref={textoRef} tabIndex={0}>
                 <TextoMarkdown>{fala}</TextoMarkdown>
                 {(atividade || (isPensando && !fala)) && <p className="dialogo__pensando" role="status">{atividade ?? 'Pensando'}<i>.</i><i>.</i><i>.</i></p>}

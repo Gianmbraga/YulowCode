@@ -1,15 +1,18 @@
 import { useRef, useState } from 'react';
 import CaixaDialogo from '../../components/CaixaDialogo';
-import CartaoAlteracao from '../../components/CartaoAlteracao';
+import BarraAjustes from '../../components/BarraAjustes';
 import CartaoAnotacao from '../../components/CartaoAnotacao';
+import FaixaEdicao from '../../components/FaixaEdicao';
 import HistoricoChat from '../../components/HistoricoChat';
 import JanelaProjeto from '../../components/JanelaProjeto';
+import ListaAlteracoes from '../../components/ListaAlteracoes';
 import ListaConversas from '../../components/ListaConversas';
 import Personagem from '../../components/Personagem';
 import PromptInput from '../../components/PromptInput';
 import SeletorProjeto from '../../components/SeletorProjeto';
 import Sugestoes from '../../components/Sugestoes';
 import { usePulo } from '../../utils/usePulo';
+import { useAjustes } from './useAjustes';
 import { useChat } from './useChat';
 import { useConversas } from './useConversas';
 import { useEdicaoAutomatica } from './useEdicaoAutomatica';
@@ -22,13 +25,21 @@ const Chat = () => {
     // Trocar de projeto com uma conversa aberta começa outra, porque cada conversa pertence a um projeto só.
     const projetos = useProjetos({ onTrocar: () => chat.hasConversa && chat.novaConversa() });
     const edicaoAutomatica = useEdicaoAutomatica();
-    const chat = useChat({ projetoId: projetos.ativoId, isEdicaoAutomatica: edicaoAutomatica.isLigada });
+    const ajustes = useAjustes();
+    const chat = useChat({
+        projetoId: projetos.ativoId,
+        isEdicaoAutomatica: edicaoAutomatica.isLigada,
+        modelo: ajustes.modelo,
+        esforco: ajustes.esforco,
+        isAvisoLigado: ajustes.isAvisoLigado,
+    });
     const retomar = (conversa) => {
         chat.retomar(conversa);
         projetos.definirAtivo(conversa.projetoId);
     };
     const conversas = useConversas({
         conversaAtualId: chat.conversaId,
+        projetos: projetos.projetos,
         onRetomar: retomar,
         onMoverAtual: projetos.definirAtivo,
         onApagarAtual: chat.novaConversa,
@@ -87,21 +98,17 @@ const Chat = () => {
                         isPensando={chat.humor === 'pensando'}
                         isFalando={chat.humor === 'falando'}
                         onPular={chat.mostrarTudo}
+                        onEditar={chat.isCarregando || chat.edicao ? undefined : () => chat.iniciarEdicao(chat.indiceUltimaPergunta)}
+                        onGerarDeNovo={chat.isCarregando || chat.edicao ? undefined : chat.gerarDeNovo}
                     />
                 )}
-                {chat.alteracoes.lista.length > 0 && (
-                    <div className="chat__alteracoes">
-                        {chat.alteracoes.lista.map((alteracao) => (
-                            <CartaoAlteracao
-                                key={alteracao.id}
-                                alteracao={alteracao}
-                                onAplicar={() => chat.alteracoes.responder(alteracao.id, true)}
-                                onRecusar={() => chat.alteracoes.responder(alteracao.id, false)}
-                            />
-                        ))}
-                        {chat.alteracoes.erro && <p className="chat__erro-alteracao" role="alert">{chat.alteracoes.erro}</p>}
-                    </div>
-                )}
+                <ListaAlteracoes
+                    lista={chat.alteracoes.lista}
+                    erro={chat.alteracoes.erro}
+                    isDesfazerBloqueado={chat.isCarregando}
+                    onResponder={chat.alteracoes.responder}
+                    onDesfazer={chat.desfazer}
+                />
                 {sugestao && (
                     <CartaoAnotacao
                         texto={sugestao.texto}
@@ -110,6 +117,14 @@ const Chat = () => {
                         erro={sugestao.erro}
                         onAnotar={chat.anotacao.anotar}
                         onDescartar={chat.anotacao.descartar}
+                    />
+                )}
+                {chat.edicao && (
+                    <FaixaEdicao
+                        pergunta={chat.edicao.pergunta}
+                        hasAnexos={chat.edicao.hasAnexos}
+                        hasAcoesDepois={chat.edicao.hasAcoesDepois}
+                        onCancelar={chat.cancelarEdicao}
                     />
                 )}
                 <PromptInput
@@ -125,19 +140,49 @@ const Chat = () => {
                     onColarTexto={chat.anexos.colarTexto}
                     onAnexarArquivos={chat.anexos.anexarArquivos}
                     onRemoverAnexo={chat.anexos.remover}
+                    isAnexoDesligado={Boolean(chat.edicao)}
                 />
-                <Sugestoes itens={sugestoes} onEscolher={chat.enviar} />
+                <BarraAjustes
+                    modelos={ajustes.modelos}
+                    modelo={ajustes.modelo}
+                    esforco={ajustes.esforco}
+                    esforcos={ajustes.esforcos}
+                    isAvisoLigado={ajustes.isAvisoLigado}
+                    onModelo={ajustes.escolherModelo}
+                    onEsforco={ajustes.escolherEsforco}
+                    onAviso={ajustes.alternarAviso}
+                />
+                <Sugestoes itens={sugestoes} onEscolher={chat.enviarSugestao} />
             </section>
 
-            {isHistoricoAberto && <HistoricoChat mensagens={chat.mensagens} onFechar={() => setIsHistoricoAberto(false)} />}
+            {isHistoricoAberto && (
+                <HistoricoChat
+                    mensagens={chat.mensagens}
+                    erro={chat.alteracoes.erro}
+                    isDesfazerBloqueado={chat.isCarregando}
+                    onDesfazer={chat.desfazer}
+                    onEditar={(indice) => {
+                        chat.iniciarEdicao(indice);
+                        setIsHistoricoAberto(false);
+                    }}
+                    onFechar={() => setIsHistoricoAberto(false)}
+                />
+            )}
             {conversas.isAberta && (
                 <ListaConversas
                     conversas={conversas.conversas}
+                    total={conversas.total}
                     projetos={projetos.projetos}
                     conversaAtualId={chat.conversaId}
+                    busca={conversas.busca}
+                    isBuscaNasMensagens={conversas.isBuscaNasMensagens}
                     isCarregando={conversas.isCarregando}
                     erro={conversas.erro}
+                    onDigitarBusca={conversas.digitarBusca}
+                    onBuscarNasMensagens={conversas.buscarNasMensagens}
                     onEscolher={conversas.escolher}
+                    onRenomear={conversas.renomear}
+                    onExportar={conversas.exportar}
                     onMover={conversas.mover}
                     onApagar={conversas.apagar}
                     onFechar={conversas.fecharLista}

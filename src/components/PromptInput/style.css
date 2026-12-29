@@ -57,7 +57,8 @@
 }
 
 .prompt__clipe { color: var(--cor-apagado); background: none; }
-.prompt__clipe:hover { color: var(--cor-ouro); background: var(--cor-painel); }
+.prompt__clipe:hover:not(:disabled) { color: var(--cor-ouro); background: var(--cor-painel); }
+.prompt__clipe:disabled { opacity: 0.35; cursor: default; }
 
 .prompt__acao { color: var(--cor-tinta); background: var(--cor-ouro); }
 .prompt__acao:disabled { color: var(--cor-apagado); background: #3d3149; cursor: default; }

@@ -8,7 +8,8 @@ const ICONE_CLIPE = 'M16.5 6.5l-7.8 7.8a2 2 0 002.8 2.8l8-8a4 4 0 00-5.6-5.6l-8 
 const ICONE_ENVIAR = 'M12 19V5M5 12l7-7 7 7';
 const ICONE_PARAR = 'M7 7h10v10H7z';
 
-const PromptInput = ({ valor, placeholder, onChange, onEnviar, onParar, isCarregando, envios, anexos, aviso, onColarTexto, onAnexarArquivos, onRemoverAnexo }) => {
+/** O campo de mensagem. Com isAnexoDesligado (ao editar uma pergunta), não aceita anexos e o texto colado entra inteiro. */
+const PromptInput = ({ valor, placeholder, onChange, onEnviar, onParar, isCarregando, envios, anexos, aviso, onColarTexto, onAnexarArquivos, onRemoverAnexo, isAnexoDesligado = false }) => {
     const campoRef = useRef(null);
     const arquivoRef = useRef(null);
     const [isArrastando, setIsArrastando] = useState(false);
@@ -29,6 +30,7 @@ const PromptInput = ({ valor, placeholder, onChange, onEnviar, onParar, isCarreg
 
     // Texto grande vira anexo para o campo continuar livre para a pergunta.
     const onPaste = (event) => {
+        if (isAnexoDesligado) return undefined;
         const { files } = event.clipboardData;
         if (files.length) {
             event.preventDefault();
@@ -47,8 +49,9 @@ const PromptInput = ({ valor, placeholder, onChange, onEnviar, onParar, isCarreg
 
     const onDragOver = (event) => {
         if (!event.dataTransfer.types.includes('Files')) return;
+        // Mesmo sem aceitar anexos, segura o arquivo: senão o navegador sai da página para abri-lo.
         event.preventDefault();
-        setIsArrastando(true);
+        if (!isAnexoDesligado) setIsArrastando(true);
     };
 
     const onDragLeave = (event) => {
@@ -58,7 +61,7 @@ const PromptInput = ({ valor, placeholder, onChange, onEnviar, onParar, isCarreg
     const onDrop = (event) => {
         event.preventDefault();
         setIsArrastando(false);
-        onAnexarArquivos(event.dataTransfer.files);
+        if (!isAnexoDesligado) onAnexarArquivos(event.dataTransfer.files);
     };
 
     return (
@@ -77,7 +80,7 @@ const PromptInput = ({ valor, placeholder, onChange, onEnviar, onParar, isCarreg
             )}
             {aviso && <p className="prompt__aviso" role="alert">{aviso}</p>}
             <div className="prompt__linha">
-                <button type="button" className="prompt__clipe" onClick={() => arquivoRef.current.click()} aria-label="Anexar arquivo" title="Anexar código, texto, imagem ou PDF">
+                <button type="button" className="prompt__clipe" onClick={() => arquivoRef.current.click()} disabled={isAnexoDesligado} aria-label="Anexar arquivo" title={isAnexoDesligado ? 'A pergunta editada mantém os anexos dela' : 'Anexar código, texto, imagem ou PDF'}>
                     <Icone d={ICONE_CLIPE} />
                 </button>
                 <input ref={arquivoRef} type="file" multiple hidden onChange={onEscolherArquivos} />

@@ -1,0 +1,32 @@
+.faixa-edicao {
+    position: relative;
+    flex: none;
+    margin-top: 10px;
+    padding: 8px 96px 8px 14px;
+    font-size: 0.88rem;
+    background: var(--cor-painel);
+    border: 1px dashed var(--cor-ouro);
+    border-radius: 14px;
+    animation: surgir 0.25s backwards;
+}
+
+.faixa-edicao p { margin: 0; }
+.faixa-edicao strong { color: var(--cor-ouro); }
+.faixa-edicao__pergunta { display: inline-block; max-width: 100%; overflow: hidden; vertical-align: bottom; text-overflow: ellipsis; white-space: nowrap; }
+.faixa-edicao__detalhe { margin-top: 2px !important; color: var(--cor-apagado); font-size: 0.8rem; }
+
+.faixa-edicao button {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    padding: 5px 14px;
+    color: var(--cor-papel);
+    font: 700 0.82rem var(--fonte-texto);
+    background: none;
+    border: 1px solid var(--cor-divisoria);
+    border-radius: 999px;
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+
+.faixa-edicao button:hover { color: var(--cor-ouro); border-color: var(--cor-ouro); }

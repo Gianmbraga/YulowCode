@@ -64,8 +64,6 @@
 .chat__chave--ligada::before { background: var(--cor-ouro); box-shadow: 0 0 6px var(--cor-ouro); }
 
 /* Várias alterações numa resposta não podem empurrar o campo de digitação para fora da tela. */
-.chat__alteracoes { flex: none; max-height: 42vh; overflow-y: auto; }
-.chat__erro-alteracao { margin: 8px 0 0; color: var(--cor-destaque-claro); }
 
 .chat__centro {
     position: relative;

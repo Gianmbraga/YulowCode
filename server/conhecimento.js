@@ -15,7 +15,7 @@ const TRECHOS_POR_CHAT = 3;
 const VAZIO = { assinatura: '', documentos: [] };
 let cache = VAZIO;
 
-const simplificar = (texto) => texto.normalize('NFC').replace(/[\u00c0-\u024f]/g, (letra) => letra.normalize('NFD')[0]).toLowerCase();
+export const simplificar = (texto) => texto.normalize('NFC').replace(/[\u00c0-\u024f]/g, (letra) => letra.normalize('NFD')[0]).toLowerCase();
 const getLista = (valor) => (Array.isArray(valor) ? valor : []);
 const getDia = (data) => (typeof data === 'string' ? data.slice(0, 10) : '');
 

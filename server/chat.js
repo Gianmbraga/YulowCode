@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { getSessionInfo, query } from '@anthropic-ai/claude-agent-sdk';
+import { getAmbienteSemChave } from './ambiente.js';
 import { getDocumentos } from './conhecimento.js';
 import { criarDecisao } from './decisoes.js';
 import { criarFerramentaDeComando } from './ferramentaComando.js';
@@ -8,7 +9,6 @@ import { autorizarFerramenta, criarServidorDeChats, descreverFerramenta, registr
 import { criarServidorDeArquivos } from './ferramentasArquivos.js';
 import { criarPersona } from './persona.js';
 
-const MODELO_PADRAO = 'claude-opus-5-5';
 // Uma pasta só da Yulow: assim as sessões dela não se misturam com as do Claude Code neste projeto.
 const PASTA_SESSOES = fileURLToPath(new URL('../dados/sessoes', import.meta.url));
 await mkdir(PASTA_SESSOES, { recursive: true });
@@ -21,11 +21,6 @@ const MENSAGENS_DE_ERRO = {
     model_not_found: 'O modelo configurado não está disponível na sua conta.',
 };
 
-// Com uma chave no ambiente, o SDK cobraria pela API em vez de usar a assinatura.
-const getAmbienteSemChave = () => {
-    const { ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ...ambiente } = process.env;
-    return ambiente;
-};
 
 const getTextoDoEvento = (event) => {
     const isTexto = event.type === 'content_block_delta' && event.delta.type === 'text_delta';
@@ -62,14 +57,14 @@ export const existeSessao = async (sessionId) => {
 };
 
 /**
- * Conversa com o Claude e devolve eventos { tipo: 'sessao' | 'atividade' | 'texto' | 'anotacao' | 'fim' | 'erro' }.
+ * Conversa com o Claude e devolve eventos { tipo: 'sessao' | 'ponto' | 'atividade' | 'texto' | 'anotacao' | 'fim' | 'erro' }.
  * Pedidos de aprovação, o que foi feito sem perguntar e o resultado de comandos saem por onEvento.
  * Com um projeto, as notas dele vão junto e o Claude pode sugerir anotações novas.
- * Em arquivos vêm as imagens e os PDFs, já em base64.
+ * Em arquivos vêm as imagens e os PDFs, já em base64. modelo e esforco já vêm conferidos por escolherModelo.
  * onEvento recebe o que não pode esperar a vez no laço, como um pedido de aprovação: enquanto ele
  * espera o clique, o Claude não manda mensagens e o laço fica parado.
  */
-export async function* conversar({ prompt, arquivos = [], sessionId, conversaId, projeto, isEdicaoAutomatica = false, onEvento, abortController }) {
+export async function* conversar({ prompt, arquivos = [], sessionId, resumeSessionAt, modelo, esforco, conversaId, projeto, isEdicaoAutomatica = false, onEvento, abortController }) {
     registrarEnderecos(prompt);
     // A ferramenta só sugere: a sugestão vira evento para a tela, e quem grava é o usuário.
     const sugestoesDeAnotacao = [];
@@ -84,8 +79,11 @@ export async function* conversar({ prompt, arquivos = [], sessionId, conversaId,
         options: {
             abortController,
             resume: sessionId,
+            // Ao editar uma pergunta, a sessão volta até a resposta anterior a ela; o resto é descartado.
+            resumeSessionAt,
             cwd: PASTA_SESSOES,
-            model: process.env.YULOWCODE_MODELO || MODELO_PADRAO,
+            model: modelo,
+            effort: esforco,
             systemPrompt: criarPersona({ documentos: await getDocumentos(), projeto }),
             includePartialMessages: true,
             env: getAmbienteSemChave(),
@@ -131,6 +129,9 @@ export async function* conversar({ prompt, arquivos = [], sessionId, conversaId,
                 if (atividade) yield { tipo: 'atividade', texto: atividade };
             }
         }
+
+        // O último registro de cada resposta é o ponto para onde a sessão volta se a pergunta seguinte for editada.
+        if ((mensagem.type === 'assistant' || mensagem.type === 'user') && mensagem.uuid) yield { tipo: 'ponto', uuid: mensagem.uuid };
 
         if (mensagem.type === 'user') {
             getBlocos(mensagem, 'tool_result').forEach(({ content }) => registrarEnderecos(content));

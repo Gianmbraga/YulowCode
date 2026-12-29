@@ -3,10 +3,10 @@ import { alteracoesAPI } from '../../services/AlteracoesAPI';
 
 /**
  * O que a Yulow quer fazer no computador na resposta atual: criar, editar, mover, apagar ou rodar um comando.
- * estado: 'pendente' (esperando o clique), 'enviando', 'aplicada' ou 'recusada'. As automáticas já chegam
+ * estado: 'pendente' (esperando o clique), 'enviando', 'aplicada', 'recusada' ou 'desfeita'. As automáticas já chegam
  * aplicadas, só para mostrar o que mudou. Comandos ganham resultado quando terminam.
  */
-export const useAlteracoes = () => {
+export const useAlteracoes = ({ onDesfeita }) => {
     const [lista, setLista] = useState([]);
     const [erro, setErro] = useState(null);
 
@@ -29,10 +29,22 @@ export const useAlteracoes = () => {
         atualizar(id, { estado: isAceita && response.success ? 'aplicada' : 'recusada' });
     };
 
+    // Serve também para os cartões do Histórico, que não estão na lista: onDesfeita atualiza as mensagens.
+    const desfazer = async (id, conversaId) => {
+        setErro(null);
+        const response = await alteracoesAPI.postDesfazer(id, conversaId);
+        if (!response.success) {
+            setErro(response.message);
+            return;
+        }
+        atualizar(id, { estado: 'desfeita' });
+        onDesfeita(id);
+    };
+
     const limpar = () => {
         setLista([]);
         setErro(null);
     };
 
-    return { lista, erro, receberPedido, registrarAutomatica, receberResultado, receberDecisao, responder, limpar };
+    return { lista, erro, receberPedido, registrarAutomatica, receberResultado, receberDecisao, responder, desfazer, limpar };
 };

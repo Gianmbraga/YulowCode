@@ -12,3 +12,6 @@
 .historico__arquivo { display: block; width: fit-content; margin: 6px 0 0; color: var(--cor-apagado); font-weight: 700; }
 a.historico__arquivo:hover { color: var(--cor-ouro); }
 .historico li.historico__voce > strong { color: var(--cor-ouro); }
+.historico__erro { margin: 10px 0 0; color: var(--cor-destaque-claro); }
+.historico__editar { float: right; padding: 2px 10px; color: var(--cor-apagado); font: 700 0.75rem var(--fonte-texto); background: none; border: 1px solid var(--cor-divisoria); border-radius: 999px; cursor: pointer; }
+.historico__editar:hover { color: var(--cor-ouro); border-color: var(--cor-ouro); }

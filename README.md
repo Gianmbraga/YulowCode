@@ -20,7 +20,7 @@ O YulowCode roda no Windows. Cada pessoa usa a própria assinatura do Claude: na
 
 A Yulow começa sem conversas, projetos ou notas. As pastas `dados/` e `conhecimento/` são criadas no próprio computador e nunca entram no Git.
 
-Quando você cita um projeto só pelo nome, ela procura primeiro nas pastas comuns que existirem no computador: `C:\Projetos`, `source\repos` do Visual Studio, Documentos, Área de Trabalho e `D:\`. Com o caminho completo, ela acha em qualquer pasta.
+Quando você cita um projeto, tela ou arquivo só pelo nome ("onde fica a tela CadastroEstagioMudas?"), ela procura pelo nome, como o Explorer, primeiro nas pastas comuns que existirem no computador: `C:\Projetos`, `source\repos` do Visual Studio, Documentos, Área de Trabalho e `D:\`. Com o caminho completo, ela acha em qualquer pasta.
 
 ## Seus chats do claude.ai
 
@@ -30,9 +30,25 @@ Exporte em **Configurações > Privacidade > Exportar dados** no claude.ai e col
 
 Cada conversa é salva depois de cada resposta, inclusive quando você interrompe no meio. Elas ficam em **Conversas**, no topo, de onde dá para continuar ou apagar.
 
+Na janela **Conversas**:
+
+- **Buscar:** o campo do topo filtra pelo título enquanto você digita. Com **Enter**, procura também dentro das mensagens, nos anexos de texto e nas ações, e mostra um trecho de onde achou. Valem as conversas que têm todas as palavras, sem ligar para acento ou maiúscula.
+- **Renomear (✎):** troca o título. Um título dado à mão não muda mais, nem quando você edita a primeira pergunta.
+- **Exportar (⤓):** baixa a conversa como `.md`, com as perguntas, as respostas, os anexos de texto em blocos de código e uma linha para cada ação no computador. Imagens e PDFs aparecem só pelo nome.
+
+Na caixa de diálogo, **Editar** coloca a última pergunta de volta no campo e **Gerar de novo** pede outra resposta para ela. No **Histórico**, qualquer pergunta tem **Editar**. Ao enviar, a pergunta editada e as respostas depois dela são substituídas, e a Yulow esquece o que vinha depois, como se a conversa tivesse seguido outro caminho. Os anexos da pergunta continuam. O que ela mudou nos arquivos nessas respostas fica no disco: use **Desfazer** no Histórico antes de editar, se quiser voltar.
+
 Numa conversa nova, a Yulow consegue procurar nas outras conversas salvas, além dos chats importados do claude.ai. Pergunte algo como "o que a gente decidiu sobre o projeto X?".
 
 O arquivo de cada conversa fica em `dados/conversas/`. O que o Claude lembra delas fica em `~/.claude/projects/`, numa pasta separada das sessões do Claude Code. Se essa memória for apagada, a conversa continua mesmo assim: o histórico salvo vai junto na mensagem seguinte.
+
+## Modelo e aviso
+
+Abaixo do campo de digitação ficam três ajustes, lembrados neste navegador:
+
+- **Modelo:** Opus 5.5 (o padrão), Sonnet 5.5, Haiku 5.5 ou Fable 5.2. A lista vem da sua assinatura, então só aparece o que ela permite. Dá para trocar no meio de uma conversa: vale a partir da próxima pergunta.
+- **Raciocínio:** quanto ela pensa antes de responder. "Padrão" deixa o modelo decidir; "Rápido" serve para perguntas simples e "Máximo" para problemas difíceis, que demoram mais e gastam mais do limite.
+- **Avisar ao terminar:** quando a janela do YulowCode não está em foco, toca um som curto e aparece uma notificação do Windows ao fim da resposta, e também quando ela espera a sua aprovação. Na primeira vez o navegador pede permissão; sem ela, só toca o som.
 
 ## Anexos
 
@@ -51,6 +67,8 @@ A Yulow lê qualquer arquivo de texto ou código do computador, lista pastas e p
 Ela também abre imagens das pastas (PNG, JPG, GIF e WebP), como um print salvo.
 
 Quando você pede, ela cria, altera, move e renomeia arquivos, manda para a Lixeira e roda comandos como `npm run build`, `npm test`, `dotnet build` e `git status`. Antes de cada ação aparece um cartão com o que vai acontecer: a diferença do arquivo, os caminhos ou o comando e a pasta. Um comando aprovado mostra a saída no mesmo cartão quando termina.
+
+Criações, edições e mudanças de lugar têm um botão **Desfazer** no cartão, também no **Histórico**, por até 30 dias. Ele só volta o arquivo se ninguém mexeu nele depois; com várias alterações no mesmo arquivo, desfaça da mais recente para a mais antiga. Na pergunta seguinte, a Yulow fica sabendo do que foi desfeito. O que foi apagado se recupera pela Lixeira, e comandos não têm como desfazer.
 
 Tudo isso fica salvo na conversa, inclusive o que foi recusado: o **Histórico** mostra os cartões de cada resposta, e a busca da Yulow acha as linhas alteradas e o final da saída dos comandos. Numa conversa nova dá para perguntar "qual foi o erro do build no projeto X?" ou "em que arquivo você mexeu ontem?".
 
@@ -82,7 +100,9 @@ dados/                  conversas, projetos e notas, e a pasta de trabalho do Cl
 server/                 servidor local
 ├── index.js            sobe o servidor e serve o Vite
 ├── http.js             endereço, porta e a checagem de que o pedido veio da página
-├── rotas.js            o que cada endereço /api faz: chat e conversas
+├── envio.js            lê o pedido de /api/chat, inclusive a edição de uma pergunta, e de onde a sessão continua
+├── rotas.js            o que cada endereço /api faz e o chat
+├── rotasConversas.js   endereços /api/conversas: listar, buscar, abrir, renomear, mover e apagar
 ├── rotasProjetos.js    endereços /api/projetos
 ├── arquivos.js         gravação que não corrompe o arquivo se o computador desligar no meio
 ├── conversas.js        lê, salva e apaga as conversas em dados/conversas/
@@ -94,6 +114,7 @@ server/                 servidor local
 ├── ferramentas.js      o que o Claude pode usar: internet, busca e sugerir anotações
 ├── ferramentasArquivos.js  ler, listar, procurar, ver imagens, criar, editar, mover e apagar arquivos
 ├── ferramentaComando.js    rodar um comando na pasta de um projeto
+├── buscaPorNome.js     achar arquivos e pastas pelo nome, como o "procurar" do Explorer
 ├── arquivosLocais.js   ler, procurar e preparar edições, sem gravar nada antes da decisão
 ├── operacoesArquivos.js  Lixeira, mover e ler imagens
 ├── comandos.js         quais comandos rodam, quais são seguros, e rodar com limite de tempo
@@ -102,10 +123,14 @@ server/                 servidor local
 ├── caminhos.js         quais caminhos podem ser lidos e gravados
 ├── aprovacoes.js       pedidos esperando o clique na tela
 ├── acoes.js            o registro do que ela fez em cada resposta, salvo na conversa
+├── desfazer.js         cópias de antes de cada alteração, em dados/desfazer/, e o desfazer
+├── rotasAcoes.js       endereços /api/aprovacoes e /api/acoes/:id/desfazer
+├── modelos.js          os modelos da assinatura e o modelo e raciocínio de cada pedido
+├── ambiente.js         variáveis de ambiente passadas ao Claude, sem chaves de API
 ├── conhecimento.js     lê e pesquisa a pasta conhecimento/
 └── persona.js          jeito de falar da personagem e formato das sugestões
 src/
-├── screens/Chat/       tela (index.jsx), lógica (useChat, useAnexos, useAnotacao, useConversas, useProjetos) e layout (style.css)
+├── screens/Chat/       tela (index.jsx), lógica (useChat, useAnexos, useAnotacao, useConversas, useProjetos, useAjustes, useEdicaoPergunta) e layout (style.css)
 ├── components/
 │   ├── Personagem/     a personagem: desenho (Desenho.jsx), cabelo, quepe e roupa,
 │   │                   olhos e bocas (expressoes.jsx), reações (useHumor.js) e movimentos (style.css)
@@ -121,17 +146,20 @@ src/
 │   ├── SeletorProjeto/ projeto ativo, no topo
 │   ├── JanelaProjeto/  criar projeto e editar nome e notas
 │   ├── CartaoAnotacao/ anotação sugerida pela Yulow, esperando o seu clique
-│   └── CartaoAlteracao/ ação no computador para aprovar, e a saída dos comandos
-├── services/           comunicação com o servidor (ChatAPI, ConversasAPI, ProjetosAPI)
+│   ├── FaixaEdicao/    aviso acima do campo quando uma pergunta está sendo editada
+│   ├── BarraAjustes/   modelo, raciocínio e aviso ao terminar, abaixo do campo
+│   ├── CartaoAlteracao/ ação no computador para aprovar, e a saída dos comandos
+│   └── ListaAlteracoes/ os cartões das ações da resposta atual
+├── services/           comunicação com o servidor (ChatAPI, ConversasAPI, ProjetosAPI, AlteracoesAPI, ModelosAPI)
 ├── globals/styles/     cores e fontes (theme.css) e cores do realce de código (sintaxe.css)
-└── utils/              pincel dos desenhos (traco.js), anexos, datas, efeito de digitação, leitura das sugestões e tempo de ausência
+└── utils/              pincel dos desenhos (traco.js), anexos, datas, efeito de digitação, leitura das sugestões, tempo de ausência, avisos ao terminar (avisos.js) e exportar conversa em Markdown
 ```
 
 ## Configuração opcional
 
 | Variável de ambiente | Padrão |
 |---|---|
-| `YULOWCODE_MODELO` | `claude-opus-5-5` |
+| `YULOWCODE_MODELO` | `claude-opus-5-5` (o que a opção "Opus 5.5" usa) |
 | `YULOWCODE_PORTA` | `5199` |
 | `YULOWCODE_CONHECIMENTO` | pasta `conhecimento/` |
 

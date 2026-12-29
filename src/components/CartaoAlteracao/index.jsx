@@ -18,6 +18,7 @@ const TITULOS = {
     enviando: () => 'Enviando...',
     aplicada: (alteracao) => `${getFeito(alteracao)}${alteracao.isAutomatica ? ' sem perguntar' : ''}:`,
     recusada: () => 'Recusado:',
+    desfeita: () => 'Desfeito:',
 };
 
 const MOTIVOS = {
@@ -32,12 +33,30 @@ const getAlvo = ({ acao, caminho, destino, comando }) => {
     return getNome(caminho);
 };
 
+// O botão fica no resumo do cartão fechado: o clique não pode abrir ou fechar o cartão.
+const BotaoDesfazer = ({ onDesfazer, isBloqueado }) => (
+    <button
+        type="button"
+        className="alteracao__desfazer"
+        disabled={isBloqueado}
+        title={isBloqueado ? 'Espere a Yulow terminar a resposta' : 'Voltar como estava antes'}
+        onClick={(event) => {
+            event.preventDefault();
+            onDesfazer();
+        }}
+    >
+        Desfazer
+    </button>
+);
+
 /**
  * Uma criação, edição, mudança de lugar, ida para a Lixeira ou comando. Pendente, só acontece com o clique.
  * Um comando aprovado fica aberto enquanto roda e mostra a saída quando termina.
+ * Criações, edições e mudanças de lugar aplicadas podem ser desfeitas, quando onDesfazer vem.
  */
-const CartaoAlteracao = ({ alteracao, onAplicar, onRecusar }) => {
-    const { estado, acao, caminho, inicio, motivo, resultado } = alteracao;
+const CartaoAlteracao = ({ alteracao, onAplicar, onRecusar, onDesfazer, isDesfazerBloqueado = false }) => {
+    const { estado, acao, caminho, inicio, motivo, resultado, isDesfazivel } = alteracao;
+    const hasDesfazer = Boolean(onDesfazer) && isDesfazivel && estado === 'aplicada';
     const isPendente = estado === 'pendente' || estado === 'enviando';
     const isRodando = acao === 'comando' && estado === 'aplicada' && !resultado;
     const cabecalho = (
@@ -51,7 +70,10 @@ const CartaoAlteracao = ({ alteracao, onAplicar, onRecusar }) => {
     if (!isPendente && !isRodando) {
         return (
             <details className={`alteracao alteracao--${estado}`}>
-                <summary>{cabecalho}</summary>
+                <summary>
+                    {cabecalho}
+                    {hasDesfazer && <BotaoDesfazer onDesfazer={onDesfazer} isBloqueado={isDesfazerBloqueado} />}
+                </summary>
                 <Detalhes {...alteracao} />
             </details>
         );

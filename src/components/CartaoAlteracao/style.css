@@ -46,8 +46,12 @@
 .alteracao .alteracao__aplicar { color: var(--cor-tinta); background: var(--cor-ouro); border-color: var(--cor-ouro); }
 .alteracao button:disabled { opacity: 0.6; cursor: default; }
 
-.alteracao--aplicada, .alteracao--recusada { border-style: solid; }
-.alteracao--recusada .alteracao__rotulo { color: var(--cor-apagado); }
+.alteracao--aplicada, .alteracao--recusada, .alteracao--desfeita { border-style: solid; }
+.alteracao--recusada .alteracao__rotulo, .alteracao--desfeita .alteracao__rotulo { color: var(--cor-apagado); }
+.alteracao--desfeita .alteracao__alvo { text-decoration: line-through; opacity: 0.7; }
+
+.alteracao .alteracao__desfazer { float: right; margin-left: 8px; padding: 2px 12px; font-size: 0.8rem; }
+.alteracao .alteracao__desfazer:not(:disabled):hover { color: var(--cor-ouro); border-color: var(--cor-ouro); }
 
 .alteracao__alvo code { font: 0.88rem var(--fonte-codigo); }
 .alteracao__info { margin-top: 4px !important; color: var(--cor-apagado); font-size: 0.82rem; }

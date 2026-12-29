@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { chatAPI } from '../../services/ChatAPI';
+import { conversasAPI } from '../../services/ConversasAPI';
 import { resumirPergunta } from '../../utils/anexos';
+import { avisar, pedirPermissao } from '../../utils/avisos';
+import { getUltimaPergunta, marcarDesfeita } from '../../utils/conversas';
 import { separarResposta } from '../../utils/respostaParser';
 import { useTypewriter } from '../../utils/useTypewriter';
 import { useAlteracoes } from './useAlteracoes';
 import { useAnexos } from './useAnexos';
 import { useAnotacao } from './useAnotacao';
+import { useEdicaoPergunta } from './useEdicaoPergunta';
 
 const getHumor = ({ isCarregando, isFalando, hasErro, hasRascunho }) => {
     if (isFalando) return 'falando';
@@ -22,7 +26,7 @@ const paraExibicao = (mensagem) => (mensagem.autor === 'claude' ? { ...mensagem,
  * projetoId é o projeto ativo: só vale para uma conversa nova, porque cada conversa fica no projeto em que nasceu.
  * isEdicaoAutomatica é a chave "Editar sem perguntar".
  */
-export const useChat = ({ projetoId, isEdicaoAutomatica }) => {
+export const useChat = ({ projetoId, isEdicaoAutomatica, modelo, esforco, isAvisoLigado }) => {
     const [conversaId, setConversaId] = useState(null);
     const [mensagens, setMensagens] = useState([]);
     const [rascunho, setRascunho] = useState('');
@@ -34,27 +38,38 @@ export const useChat = ({ projetoId, isEdicaoAutomatica }) => {
     const abortRef = useRef(null);
     const anexos = useAnexos();
     const anotacao = useAnotacao();
-    const alteracoes = useAlteracoes();
+    const alteracoes = useAlteracoes({ onDesfeita: (id) => setMensagens((atuais) => atuais.map(marcarDesfeita(id))) });
+    const edicao = useEdicaoPergunta({ mensagens, isCarregando, setRascunho, limparAnexos: anexos.limpar });
 
     const { fala, sugestoes } = separarResposta(resposta);
     const { textoVisivel, isDigitando, mostrarTudo, mostrarSemDigitar } = useTypewriter(fala);
 
     useEffect(() => () => abortRef.current?.abort(), []);
 
-    const enviar = async (texto) => {
+    /**
+     * Manda uma pergunta nova ou, com editarDesde, a nova versão da pergunta desse índice: ela e as respostas
+     * seguintes são substituídas, e os anexos dela continuam os mesmos.
+     */
+    const enviar = async (texto, editarDesde = edicao.indice) => {
+        const isEdicao = editarDesde !== null;
         // A prévia fica na mensagem para o histórico mostrar a imagem sem esperar o servidor.
-        const pergunta = { texto: texto.trim(), anexos: anexos.anexos.map(({ id, dados, ...anexo }) => anexo) };
+        const anexosDaPergunta = isEdicao ? (mensagens[editarDesde]?.anexos ?? []) : anexos.anexos.map(({ id, dados, ...anexo }) => anexo);
+        const pergunta = { texto: texto.trim(), anexos: anexosDaPergunta };
         const hasConteudo = pergunta.texto || pergunta.anexos.length;
         if (!hasConteudo || isCarregando) return;
 
+        // O envio é um clique ou tecla: o único momento em que o navegador aceita pedir a permissão.
+        if (isAvisoLigado) pedirPermissao();
         const abortController = new AbortController();
         abortRef.current = abortController;
         // Uma conversa nova pode ter começado enquanto esta resposta chegava.
         const isAtual = () => abortRef.current === abortController;
         let recebido = '';
         let acoes = [];
+        let idDaConversa = conversaId;
 
-        setMensagens((atuais) => [...atuais, { autor: 'voce', ...pergunta }]);
+        setMensagens((atuais) => [...(isEdicao ? atuais.slice(0, editarDesde) : atuais), { autor: 'voce', ...pergunta }]);
+        edicao.encerrar();
         setRascunho('');
         anexos.limpar();
         anotacao.descartar();
@@ -67,14 +82,24 @@ export const useChat = ({ projetoId, isEdicaoAutomatica }) => {
 
         const response = await chatAPI.postMensagem({
             texto: pergunta.texto,
-            anexos: anexos.anexos,
+            anexos: isEdicao ? [] : anexos.anexos,
             conversaId,
+            editarDesde,
             projetoId,
             isEdicaoAutomatica,
+            modelo,
+            esforco,
             signal: abortController.signal,
-            onConversa: (id) => { if (isAtual()) setConversaId(id); },
+            onConversa: (id) => {
+                idDaConversa = id;
+                if (isAtual()) setConversaId(id);
+            },
             onAnotacao: (sugerida) => { if (isAtual()) anotacao.receber({ texto: sugerida, projetoId }); },
-            onAprovacao: (pedido) => { if (isAtual()) alteracoes.receberPedido(pedido); },
+            onAprovacao: (pedido) => {
+                if (!isAtual()) return;
+                alteracoes.receberPedido(pedido);
+                if (isAvisoLigado) avisar({ titulo: 'A Yulow está esperando você', texto: 'Ela quer fazer algo no computador e precisa da sua aprovação.' });
+            },
             onEdicao: (edicao) => { if (isAtual()) alteracoes.registrarAutomatica(edicao); },
             onResultado: (resultado) => { if (isAtual()) alteracoes.receberResultado(resultado); },
             onDecisao: (decisao) => { if (isAtual()) alteracoes.receberDecisao(decisao); },
@@ -95,6 +120,21 @@ export const useChat = ({ projetoId, isEdicaoAutomatica }) => {
         if (!response.success) setErro(response.message);
         setAtividade(null);
         setIsCarregando(false);
+        if (isAvisoLigado) avisar({ titulo: response.success ? 'A Yulow terminou' : 'A Yulow parou com um erro', texto: response.success ? (falaFinal || 'Resposta pronta.') : response.message });
+        await sincronizar(idDaConversa, isAtual);
+    };
+
+    // A lista da tela segue a do servidor, para o índice de uma pergunta editada ser o mesmo nos dois lados.
+    const sincronizar = async (id, isAtual) => {
+        if (!id) return;
+        const response = await conversasAPI.getConversa(id);
+        if (response.success && isAtual()) setMensagens(response.data.mensagens.map(paraExibicao));
+    };
+
+    const gerarDeNovo = () => {
+        const indice = getUltimaPergunta(mensagens);
+        if (indice < 0 || isCarregando) return;
+        enviar(mensagens[indice].texto, indice);
     };
 
     const parar = () => abortRef.current?.abort();
@@ -109,6 +149,7 @@ export const useChat = ({ projetoId, isEdicaoAutomatica }) => {
         setResposta(ultima?.autor === 'claude' ? ultima.texto : '');
         mostrarSemDigitar();
         setRascunho('');
+        edicao.encerrar();
         anexos.limpar();
         anotacao.descartar();
         alteracoes.limpar();
@@ -138,6 +179,13 @@ export const useChat = ({ projetoId, isEdicaoAutomatica }) => {
         hasConversa: mensagens.length > 0,
         mostrarTudo,
         enviar,
+        enviarSugestao: (texto) => enviar(texto, null),
+        edicao: edicao.resumo,
+        indiceUltimaPergunta: getUltimaPergunta(mensagens),
+        iniciarEdicao: edicao.iniciar,
+        cancelarEdicao: edicao.cancelar,
+        gerarDeNovo,
+        desfazer: (id) => alteracoes.desfazer(id, conversaId),
         parar,
         retomar: abrirConversa,
         novaConversa: () => abrirConversa(),

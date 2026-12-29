@@ -25,9 +25,35 @@ const EscolherDestino = ({ projetos, projetoId, onMover, onCancelar }) => (
     </span>
 );
 
-/** Uma conversa da lista. Mover e apagar abrem no próprio item, sem outra janela. */
-const ItemConversa = ({ conversa, projetos, isAtual, onEscolher, onMover, onApagar }) => {
-    // 'normal' | 'mover' | 'apagar'
+const Renomear = ({ titulo, onSalvar, onCancelar }) => {
+    const [texto, setTexto] = useState(titulo);
+    const salvar = (event) => {
+        event.preventDefault();
+        if (texto.trim() === titulo) return onCancelar();
+        onSalvar(texto);
+    };
+
+    return (
+        <form className="conversas__renomear" onSubmit={salvar}>
+            <input
+                autoFocus
+                value={texto}
+                maxLength={100}
+                onChange={(event) => setTexto(event.target.value)}
+                onFocus={(event) => event.target.select()}
+                // O Esc sairia da janela inteira; aqui ele só cancela a edição do título.
+                onKeyDown={(event) => event.key === 'Escape' && (event.preventDefault(), onCancelar())}
+                aria-label="Novo título da conversa"
+            />
+            <button type="submit">Salvar</button>
+            <button type="button" onClick={onCancelar}>Cancelar</button>
+        </form>
+    );
+};
+
+/** Uma conversa da lista. Renomear, mover e apagar abrem no próprio item, sem outra janela. */
+const ItemConversa = ({ conversa, projetos, isAtual, onEscolher, onRenomear, onExportar, onMover, onApagar }) => {
+    // 'normal' | 'renomear' | 'mover' | 'apagar'
     const [modo, setModo] = useState('normal');
     const voltar = () => setModo('normal');
 
@@ -36,16 +62,33 @@ const ItemConversa = ({ conversa, projetos, isAtual, onEscolher, onMover, onApag
         if (projetoId !== conversa.projetoId) onMover(projetoId);
     };
 
+    const renomear = async (titulo) => {
+        if (await onRenomear(titulo)) voltar();
+    };
+
+    if (modo === 'renomear') {
+        return (
+            <li className={isAtual ? 'conversas__atual' : ''}>
+                <Renomear titulo={conversa.titulo} onSalvar={renomear} onCancelar={voltar} />
+            </li>
+        );
+    }
+
     return (
         <li className={isAtual ? 'conversas__atual' : ''}>
             <button type="button" className="conversas__abrir" onClick={onEscolher}>
-                <span className="conversas__titulo">{conversa.titulo}</span>
-                <span className="conversas__quando">{formatarQuando(conversa.atualizadaEm)}</span>
+                <span className="conversas__linha">
+                    <span className="conversas__titulo">{conversa.titulo}</span>
+                    <span className="conversas__quando">{formatarQuando(conversa.atualizadaEm)}</span>
+                </span>
+                {conversa.trecho && <span className="conversas__trecho">{conversa.trecho}</span>}
             </button>
             {modo === 'apagar' && <ConfirmarApagar onApagar={onApagar} onCancelar={voltar} />}
             {modo === 'mover' && <EscolherDestino projetos={projetos} projetoId={conversa.projetoId} onMover={mover} onCancelar={voltar} />}
             {modo === 'normal' && (
                 <span className="conversas__acoes">
+                    <button type="button" className="conversas__acao" onClick={() => setModo('renomear')} aria-label={`Renomear "${conversa.titulo}"`} title="Renomear">✎</button>
+                    <button type="button" className="conversas__acao" onClick={onExportar} aria-label={`Exportar "${conversa.titulo}" em Markdown`} title="Exportar em .md">⤓</button>
                     <button type="button" className="conversas__acao" onClick={() => setModo('mover')} aria-label={`Mover "${conversa.titulo}" para outro projeto`} title="Mover para outro projeto">⇄</button>
                     <button type="button" className="conversas__acao conversas__acao--apagar" onClick={() => setModo('apagar')} aria-label={`Apagar "${conversa.titulo}"`} title="Apagar">×</button>
                 </span>

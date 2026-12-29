@@ -9,8 +9,8 @@
 .conversas__abrir {
     display: flex;
     flex: 1;
-    align-items: baseline;
-    gap: 12px;
+    flex-direction: column;
+    gap: 4px;
     min-width: 0;
     padding: 12px 14px;
     color: var(--cor-papel);
@@ -20,6 +20,28 @@
     border: 0;
     cursor: pointer;
 }
+
+.conversas__linha { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.conversas__trecho { overflow: hidden; color: var(--cor-apagado); font-size: 0.85rem; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+
+.conversas__busca { padding: 14px 24px 4px; }
+
+.conversas__busca input, .conversas__renomear input {
+    width: 100%;
+    padding: 9px 14px;
+    color: var(--cor-papel);
+    font: 600 0.95rem var(--fonte-texto);
+    background: var(--cor-tinta);
+    border: 1px solid var(--cor-divisoria);
+    border-radius: 999px;
+    outline: none;
+}
+
+.conversas__busca input:focus, .conversas__renomear input { border-color: var(--cor-ouro); }
+.conversas__dica { display: block; min-height: 1.2em; padding: 4px 14px 0; color: var(--cor-apagado); font-size: 0.8rem; }
+
+.conversas__renomear { display: flex; flex: 1; align-items: center; gap: 6px; padding: 6px 8px; }
+.conversas__renomear input { flex: 1; width: auto; }
 
 .conversas__titulo { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .conversas__quando { flex: none; color: var(--cor-apagado); font-size: 0.85rem; font-weight: 500; }
@@ -45,7 +67,7 @@
 
 .conversas__confirmar, .conversas__mover { display: flex; flex: none; align-items: center; gap: 6px; margin-right: 8px; font-size: 0.88rem; }
 
-.conversas__confirmar button, .conversas__mover button, .conversas__mover select {
+.conversas__confirmar button, .conversas__mover button, .conversas__mover select, .conversas__renomear button {
     padding: 4px 10px;
     color: var(--cor-papel);
     font: 700 0.85rem var(--fonte-texto);

@@ -129,14 +129,14 @@ export const prepararEdicao = async ({ caminho, atual, novo }) => {
     const inicio = texto.slice(0, texto.indexOf(trechoAtual)).split('\n').length;
     const conteudo = texto.replace(trechoAtual, () => adaptarQuebras(texto, novo));
     const linhas = limitarNaTela(compararTrechos(atual, novo));
-    return { edicao: { acao: 'editar', caminho, conteudo, inicio, linhas } };
+    return { edicao: { acao: 'editar', caminho, conteudo, original: texto, inicio, linhas } };
 };
 
 /** Monta a criação de um arquivo novo, sem gravar. Nunca substitui um que já existe. */
 export const prepararCriacao = async ({ caminho, conteudo }) => {
     const isExistente = await stat(caminho).then(() => true, () => false);
     if (isExistente) return { erro: 'Esse arquivo já existe. Para mudar o que tem nele, use editar_arquivo.' };
-    return { edicao: { acao: 'criar', caminho, conteudo, inicio: 1, linhas: limitarNaTela(marcar('+', conteudo)) } };
+    return { edicao: { acao: 'criar', caminho, conteudo, original: null, inicio: 1, linhas: limitarNaTela(marcar('+', conteudo)) } };
 };
 
 export const gravarEdicao = ({ caminho, conteudo }) => gravarComSeguranca(caminho, conteudo);

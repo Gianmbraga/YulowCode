@@ -1,0 +1,2 @@
+.alteracoes { flex: none; max-height: 42vh; overflow-y: auto; }
+.alteracoes__erro { margin: 8px 0 0; color: var(--cor-destaque-claro); }

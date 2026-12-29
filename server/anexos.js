@@ -31,7 +31,19 @@ const guardar = async ({ tipo, nome, mediaType, dados }) => {
  * Imagens e PDFs vão para arquivos próprios, e a conversa guarda só o nome deles.
  * Assim o JSON da conversa continua pequeno e a busca não varre base64.
  */
-export const guardarAnexos = (anexos) => Promise.all(anexos.map((anexo) => (isBinario(anexo) ? guardar(anexo) : anexo)));
+export const guardarAnexos = (anexos) => Promise.all(anexos.map((anexo) => (isBinario(anexo) && anexo.dados ? guardar(anexo) : anexo)));
+
+/**
+ * Os anexos binários de uma pergunta salva, de volta em base64, para reenviar ao Claude ao editar
+ * ou gerar de novo. Os que sumiram do disco ficam de fora.
+ */
+export const carregarAnexos = async (anexos = []) => {
+    const binarios = await Promise.all(anexos.filter(isBinario).map(async ({ tipo, nome, arquivo }) => {
+        const lido = await lerAnexo(arquivo);
+        return lido && { tipo, nome, mediaType: lido.mediaType, dados: lido.conteudo.toString('base64') };
+    }));
+    return binarios.filter(Boolean);
+};
 
 /** O arquivo de um anexo e o tipo dele, ou null quando o nome é inválido ou o arquivo sumiu. */
 export const lerAnexo = async (arquivo) => {
